@@ -129,7 +129,7 @@ En `dist/win-unpacked/` también queda la app sin instalar (`Dibujo Fácil.exe`)
 npm install
 npm run apk:debug   # genera android/app/build/outputs/apk/debug/app-debug.apk
 ```
-Copia en la raíz: `DibujoFacil-debug.apk` (firmado con clave de depuración — instalable en cualquier Android activando "orígenes desconocidos"; para Play Store hace falta una clave de publicación propia y compilar en modo release).
+Copia en la raíz: `DibujoFacil-debug.apk` (firmado con clave de depuración — instalable en cualquier Android activando "orígenes desconocidos"; para Play Store hace falta una clave de publicación propia y compilar en modo release). **Guardar en Android:** el WebView ignora las descargas web, así que la app guarda con los plugins nativos **Filesystem + Share** (`@capacitor/filesystem`, `@capacitor/share`: escribe el archivo y abre el menú del sistema para conservarlo en Galería/Descargas). Además, el lienzo se **autoguardada** en `localStorage` y se restaura al reabrir la app en web y APK.
 
 ## 💡 Ideas de mejora (futuras)
 

@@ -340,13 +340,90 @@ btnGrid.addEventListener('click', () => {
 });
 
 /* ---------- Guardar ---------- */
+/* En el navegador (y en Electron) la descarga clásica funciona, pero en el
+   APK el WebView ignora <a download>: allí se usa el puente nativo de
+   Capacitor (Filesystem para escribir el archivo + Share para guardarlo
+   en Galería/Descargas u otra app). */
+function isNativeApp(){
+  try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
+  catch(_){ return false; }
+}
+function downloadAsset(source, filename){
+  const doAnchor = url => {
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  if (!isNativeApp()){
+    if (typeof source === 'string') doAnchor(source);
+    else { const url = URL.createObjectURL(source); doAnchor(url); setTimeout(() => URL.revokeObjectURL(url), 4000); }
+    return;
+  }
+  const toDataUrl = src => new Promise((res, rej) => {
+    if (typeof src === 'string') return res(src);
+    const fr = new FileReader();
+    fr.onload = () => res(fr.result); fr.onerror = rej;
+    fr.readAsDataURL(src);
+  });
+  toDataUrl(source).then(async dataUrl => {
+    try {
+      const written = await window.Capacitor.nativePromise('Filesystem', 'writeFile',
+        { path: filename, data: dataUrl, directory: 'DOCUMENTS' });
+      toast('💾 ¡Dibujo guardado! Elige dónde conservarlo:');
+      try {
+        await window.Capacitor.nativePromise('Share', 'share',
+          { title: 'Dibujo Fácil', files: [written.uri], dialogTitle: 'Guardar mi dibujo' });
+      } catch(_){ /* el usuario cerró el menú: el archivo ya quedó guardado */ }
+    } catch (err) {
+      console.error('Error guardando en la app:', err);
+      try {
+        const blob = await (await fetch(dataUrl)).blob();
+        const file = new File([blob], filename, { type: blob.type || 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })){
+          await navigator.share({ files: [file], title: 'Dibujo Fácil' });
+          return;
+        }
+      } catch(_){}
+      doAnchor(dataUrl);
+    }
+  }).catch(err => { console.error(err); if (typeof source === 'string') doAnchor(source); });
+}
+
+/* Autoguardado del lienzo: al reabrir la app (¡y el APK!) tu dibujo sigue ahí */
+let autosaveTimer = null;
+function scheduleAutosave(){
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => {
+    try { localStorage.setItem('dibujoFacilLienzo', drawCanvas.toDataURL('image/png')); } catch(_){}
+  }, 500);
+}
+function restoreAutosavedDrawing(){
+  let saved = null;
+  try { saved = localStorage.getItem('dibujoFacilLienzo'); } catch(_){}
+  if (!saved) return;
+  const img = new Image();
+  img.onload = () => {
+    try {
+      dctx.save(); dctx.setTransform(1,0,0,1,0,0);
+      dctx.clearRect(0,0,drawCanvas.width, drawCanvas.height);
+      dctx.drawImage(img, 0, 0);
+      dctx.restore();
+    } catch(_){}
+  };
+  img.src = saved;
+}
+drawCanvas.addEventListener('pointerup', scheduleAutosave);
+drawCanvas.addEventListener('pointerdown', e => { if (tool === 'fill') scheduleAutosave(); });
+btnUndo.addEventListener('click', scheduleAutosave);
+btnRedo.addEventListener('click', scheduleAutosave);
+document.getElementById('btnClear').addEventListener('click', scheduleAutosave);
+document.getElementById('btnBubbleOk').addEventListener('click', scheduleAutosave);
+document.getElementById('btnScanApply').addEventListener('click', scheduleAutosave);
+
 function saveDrawing(){
-  const a = document.createElement('a');
   const name = currentLesson ? currentLesson.fileSlug : 'mi-dibujo';
-  a.download = name + '.png';
-  a.href = drawCanvas.toDataURL('image/png');
-  a.click();
-  toast('💾 ¡Dibujo guardado! Búscalo en tu carpeta de descargas.');
+  downloadAsset(drawCanvas.toDataURL('image/png'), name + '.png');
+  if (!isNativeApp()) toast('💾 ¡Dibujo guardado! Búscalo en tu carpeta de descargas.');
 }
 document.getElementById('btnSave').addEventListener('click', saveDrawing);
 document.getElementById('btnSaveTop').addEventListener('click', saveDrawing);
@@ -1026,11 +1103,7 @@ document.getElementById('btnExportVideo').addEventListener('click', async () => 
     }
     rec.stop(); await done;
     const blob = new Blob(chunks, { type: 'video/webm' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'mi-animacion.webm';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    downloadAsset(blob, 'mi-animacion.webm');
     toast('💾 ¡Video guardado! Busca “mi-animacion.webm” en tus descargas.');
   } catch (err){
     console.error(err);
@@ -1052,10 +1125,7 @@ document.getElementById('btnExportSheet').addEventListener('click', async () => 
     const img = await loadImageEl(frames[i].src);
     sctx.drawImage(img, (i % cols) * tw, Math.floor(i / cols) * th, tw, th);
   }
-  const a = document.createElement('a');
-  a.download = 'animacion-lamina.png';
-  a.href = sheet.toDataURL('image/png');
-  a.click();
+  downloadAsset(sheet.toDataURL('image/png'), 'animacion-lamina.png');
   toast('💾 ¡Lámina guardada! Cada cuadrito es un fotograma de tu animación.');
 });
 
@@ -1356,11 +1426,8 @@ document.getElementById('btnExportComic').addEventListener('click', async () => 
     x.strokeStyle = cfg.ink; x.lineWidth = bwI;
     x.strokeRect(tx + bwI/2, ty + bwI/2, tileW - bwI, tileH - bwI);
   }
-  const a = document.createElement('a');
   const slug = (title || 'mi-comic').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'mi-comic';
-  a.download = slug + '.png';
-  a.href = page.toDataURL('image/png');
-  a.click();
+  downloadAsset(page.toDataURL('image/png'), slug + '.png');
   toast('💾 ¡Cómic guardado como imagen! Busca “' + slug + '.png” en tus descargas.');
 });
 
@@ -1954,10 +2021,7 @@ scanModalEl.addEventListener('click', e => { if (e.target === scanModalEl) scanM
 document.getElementById('btnScanDownload').addEventListener('click', () => {
   if (!scanSourceImg) return;
   processAndShowScan();
-  const a = document.createElement('a');
-  a.download = 'dibujo-escaneado.png';
-  a.href = scanTmp.toDataURL('image/png');
-  a.click();
+  downloadAsset(scanTmp.toDataURL('image/png'), 'dibujo-escaneado.png');
   toast('💾 Escaneo guardado como imagen (PNG transparente si elegiste “Líneas”).');
 });
 
@@ -2073,3 +2137,4 @@ document.querySelectorAll('#brushTypeRow .tool-btn').forEach(btn => {
 setColor(currentColor);
 renderGuideLayer();
 updateHistoryButtons();
+restoreAutosavedDrawing();
