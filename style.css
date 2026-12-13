@@ -562,6 +562,14 @@
   .palette-recent{display:flex; gap:5px; flex-wrap:wrap;}
   .recent-swatch{width:26px; height:26px;}
 
+  /* ---------- ZOOM DEL LIENZO ---------- */
+  .canvas-outer{position:relative;}
+  .canvas-wrap{overflow:auto; max-height:78vh; scrollbar-width:thin;}
+  .canvas-stage{position:relative; width:100%; margin:0 auto;}
+  .zoom-ctrl{display:flex; gap:6px; align-items:center;}
+  .zoom-ctrl .abtn{padding:9px 13px; min-width:46px;}
+  #btnZoomReset{min-width:78px; font-weight:800;}
+
   /* ---------- RESPONSIVE ---------- */
   @media (max-width:1180px){
     .layout{grid-template-columns:250px minmax(0,1fr);}

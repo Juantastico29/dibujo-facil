@@ -114,23 +114,32 @@
         </div>
       </div>
 
-      <div class="canvas-wrap" id="canvasWrap">
-        <canvas id="drawCanvas" width="900" height="600"></canvas>
-        <canvas id="guideCanvas" width="900" height="600"></canvas>
-        <canvas id="previewCanvas" width="900" height="600"></canvas>
-        <div id="brushCursor" hidden></div>
-        <button id="btnUndoFloat" type="button" aria-label="Deshacer último trazo" title="Deshacer (Ctrl+Z)">↩️</button>
-        <div id="bubbleInputWrap" hidden>
-          <input id="bubbleTextInput" type="text" placeholder="Escribe lo que dice… ✍️" maxlength="80">
-          <button class="bbtn" id="btnBubbleOk" type="button" title="Poner el texto">✓</button>
-          <button class="bbtn" id="btnBubbleCancel" type="button" title="Cancelar">✕</button>
+      <div class="canvas-outer">
+        <div class="canvas-wrap" id="canvasWrap">
+          <div class="canvas-stage" id="canvasStage">
+            <canvas id="drawCanvas" width="900" height="600"></canvas>
+            <canvas id="guideCanvas" width="900" height="600"></canvas>
+            <canvas id="previewCanvas" width="900" height="600"></canvas>
+            <div id="brushCursor" hidden></div>
+            <div id="bubbleInputWrap" hidden>
+              <input id="bubbleTextInput" type="text" placeholder="Escribe lo que dice… ✍️" maxlength="80">
+              <button class="bbtn" id="btnBubbleOk" type="button" title="Poner el texto">✓</button>
+              <button class="bbtn" id="btnBubbleCancel" type="button" title="Cancelar">✕</button>
+            </div>
+          </div>
         </div>
+        <button id="btnUndoFloat" type="button" aria-label="Deshacer último trazo" title="Deshacer (Ctrl+Z)">↩️</button>
       </div>
 
       <div class="canvas-actions">
         <button class="abtn" id="btnUndo" type="button" disabled>↩️ Deshacer</button>
         <button class="abtn" id="btnRedo" type="button" disabled>↪️ Rehacer</button>
         <button class="abtn" id="btnGrid" type="button">🔲 Cuadrícula: OFF</button>
+        <div class="zoom-ctrl" aria-label="Zoom del lienzo">
+          <button class="abtn" id="btnZoomOut" type="button" title="Alejar (Ctrl+-)">➖</button>
+          <button class="abtn" id="btnZoomReset" type="button" title="Zoom 100% (Ctrl+0)">100%</button>
+          <button class="abtn" id="btnZoomIn" type="button" title="Acercar (Ctrl+rueda o Ctrl++)">➕</button>
+        </div>
         <button class="abtn" id="btnScan" type="button">📷 Escanear dibujo a mano</button>
         <button class="abtn danger" id="btnClear" type="button">🗑️ Borrar todo</button>
         <button class="abtn save" id="btnSave" type="button">💾 Guardar mi dibujo</button>

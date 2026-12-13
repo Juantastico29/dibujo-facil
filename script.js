@@ -2133,6 +2133,43 @@ document.querySelectorAll('#brushTypeRow .tool-btn').forEach(btn => {
   });
 });
 
+/* ============================================================
+   ZOOM DEL LIENZO 🔍 (50%–400%) para dibujar con detalle:
+   botones ➖/％/➕, Ctrl+rueda sobre el lienzo y Ctrl + / − / 0.
+   Al ampliar, el lienzo se desplaza con las barras del marco.
+   ============================================================ */
+const ZOOM_LEVELS = [50, 75, 100, 125, 150, 200, 250, 300, 400];
+let zoomIdx = 2; // 100%
+const canvasStageEl = document.getElementById('canvasStage');
+const btnZoomResetEl = document.getElementById('btnZoomReset');
+
+function applyZoom(){
+  const z = ZOOM_LEVELS[zoomIdx];
+  canvasStageEl.style.width = z + '%';
+  btnZoomResetEl.textContent = z + '%';
+  document.getElementById('btnZoomOut').disabled = zoomIdx === 0;
+  document.getElementById('btnZoomIn').disabled = zoomIdx === ZOOM_LEVELS.length - 1;
+  if (typeof brushCursorEl !== 'undefined') brushCursorEl.hidden = true;
+}
+function stepZoom(dir){
+  const n = Math.max(0, Math.min(ZOOM_LEVELS.length - 1, zoomIdx + dir));
+  if (n !== zoomIdx){ zoomIdx = n; applyZoom(); }
+}
+document.getElementById('btnZoomIn').addEventListener('click', () => stepZoom(1));
+document.getElementById('btnZoomOut').addEventListener('click', () => stepZoom(-1));
+btnZoomResetEl.addEventListener('click', () => { zoomIdx = 2; applyZoom(); });
+canvasWrapEl.addEventListener('wheel', e => {
+  if (e.ctrlKey){ e.preventDefault(); stepZoom(e.deltaY < 0 ? 1 : -1); }
+}, { passive: false });
+window.addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (!(e.ctrlKey || e.metaKey)) return;
+  if (e.key === '+' || e.key === '='){ e.preventDefault(); stepZoom(1); }
+  else if (e.key === '-'){ e.preventDefault(); stepZoom(-1); }
+  else if (e.key === '0'){ e.preventDefault(); zoomIdx = 2; applyZoom(); }
+});
+applyZoom();
+
 /* ---------- Inicio ---------- */
 setColor(currentColor);
 renderGuideLayer();
