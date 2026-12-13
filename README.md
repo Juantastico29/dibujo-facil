@@ -1,0 +1,113 @@
+# 🎨 Dibujo Fácil — Aprende a dibujar paso a paso
+
+Una página web estilo Paint, pero con **tutoriales guiados integrados** pensados para personas que nunca han dibujado. El proyecto son tres archivos (`index.html` + `style.css` + `script.js`, déjalos juntos en la misma carpeta): no requiere servidor, instalación ni internet.
+
+## ▶️ Cómo abrirla
+
+- **Opción rápida:** haz doble clic en `index.html` para abrirla en tu navegador.
+- **Opción servidor local (recomendada para compartir):**
+  ```bash
+  npx serve .
+  # luego abre http://localhost:3000
+  ```
+
+## 📚 Cómo funciona el aprendizaje
+
+1. Elige una lección en el panel izquierdo (gato, casa, pez, flor, perrito, árbol o formas básicas).
+2. En el lienzo aparece una **guía punteada azul suave** que debes calcar.
+3. El panel del tutorial te explica cada paso con palabras simples y un truco práctico.
+4. Pulsa **"Ya lo dibujé ➡️"** para avanzar; al final hay celebración 🎉 y puedes guardar tu dibujo como imagen PNG.
+
+La guía se puede ocultar 👁️, hacer más suave (control "Guía suave") y hay una cuadrícula de ayuda 🔲 opcional.
+
+## 🖍️ Herramientas de dibujo
+
+| Herramienta | Qué hace |
+|---|---|
+| ✏️ Lápiz | Trazo libre (mouse, dedo o lápiz táctil) |
+| 🖍️ Tipo de trazo | **Mina fina** (delgado, translúcido y con grano de grafito) · **Lápiz** normal con leve textura · **Plumón** (grueso, sólido y redondeado) · **Pincel** (ancho según velocidad: rápido = fino, lento = grueso) · **Tinta** 🖋️ (pluma: bajadas anchas, subidas finas, núcleo oscuro con halo húmedo). Se combinan con la presión del lápiz táctil y ajustan la vista previa de tamaño y el anillo guía |
+| 🧽 Borrador | Borra pintando de blanco |
+| ╱ Línea · ⬚ Cuadrado · ○ Círculo | Figuras con vista previa; opción "Rellenar figuras" |
+| 🪣 Relleno | Colorea áreas cerradas con un toque |
+| 💬 Bocadillo | Burbuja de diálogo con texto para cómics (ideal con viñetas) |
+| 📏 Tamaño | Grosor del trazo (2–40 px) |
+| 🎨 Colores | Paleta del estilo (16–18 tonos) + botón **＋ Más colores** (24 tonos extra: espectro, tierras y pieles) + fila de **recientes** + selector personalizado |
+| ↩️ Deshacer / ↪️ Rehacer | Historial completo (también `Ctrl+Z` / `Ctrl+Y`) |
+| 💾 Guardar | Descarga tu dibujo como PNG |
+
+## 🎬 Animación cuadro a cuadro
+
+Debajo del lienzo hay un pequeño estudio de animación:
+
+1. Dibuja una escena y pulsa **📸 Capturar fotograma**.
+2. Mueve solo un poquito algo (o pulsa **🆕 Lienzo para el siguiente**) y captura de nuevo. Repite.
+3. Activa **🧅 Papel cebolla** para ver el fotograma anterior como fantasma y calcar el movimiento con precisión.
+4. En la línea de tiempo puedes **clic en un fotograma para editarlo**, duplicarlo ⧉, borrarlo 🗑️ y reordenarlo ⬅️ ➡️.
+5. Pulsa **▶ Reproducir animación** para verla en el reproductor (velocidad 1–12 fps, fotograma a fotograma ⏮ ⏭, en bucle 🔁).
+6. Exporta tu película como **video `.webm`** o como **lámina PNG** con todos los fotogramas.
+
+El botón **✨ Ejemplo: pelota que rebota** genera una animación de demostración de 16 fotogramas para ver cómo funciona al instante.
+
+## 💥 Cómic por viñetas
+
+- Botones de formato: **2, 3, 4 o 6 viñetas** por página.
+- **Selector de estilo** 🎌 Manga (blanco y negro, marcos finos, paleta de grises) · 🦸 Superhéroes americano (primarios saturados, marcos gruesos, papel crema) · 🇫🇷 Franco-belga (pastel, línea clara, marcos redondeados) · 🎈 Humor infantil (arcoíris, viñetas torcidas). El estilo cambia la paleta de dibujo al instante, el marco de la tira y el diseño de la página exportada (papel, bordes y tipografía del título). Se recuerda entre visitas. Incluye también **Tira clásica** (periódico blanco y negro, marcos irregulares de grosores variados) y **Webtoon vertical** (viñetas en una sola columna para leer deslizando en el celular; al exportar, una página larga y continua).
+- Cada viñeta se dibuja en el lienzo grande (clic en la viñeta para cargarla) y **se guarda sola** al terminar cada trazo; la viñeta activa se marca en naranja y lleva su número.
+- **💬 Bocadillo:** arrastra sobre el lienzo para crear una burbuja de diálogo, escribe el texto y pulsa ✓ — el texto se ajusta solo dentro de la burbuja.
+- Campo de título ("Mi cómic") que aparece encabezando la página.
+- **✨ Ejemplo de cómic** precarga una historieta de 3 viñetas (el gato Mishi) para ver cómo funciona.
+- **💾 Exportar mi cómic (.png)** descarga la página completa con bordes negros estilo historieta y el título.
+
+## 🖐️ Modos de dibujo: mouse, lápiz táctil y dedo
+
+Selector **"Modo de dibujo"** en la barra de herramientas (recomendado: **Automático** 🤖, que detecta el dispositivo real en cada trazo vía Pointer Events):
+
+| Modo | Qué adapta |
+|---|---|
+| 🖱️ **Mouse** | Anillo guía con el tamaño exacto del trazo al pasar sobre el lienzo, trazo constante. |
+| ✏️ **Lápiz táctil** | **Presión sensible** 🎚️ (suave = fino, fuerte = grueso, con suavizado), anillo guía también al pasar sin tocar (*hover*), **botón lateral del lápiz = borrador** momentáneo y **rechazo de palma** (un dedo apoyado mientras dibujas con el lápiz se ignora; el lápiz puede tomar el control sobre un trazo de dedo). |
+| 👆 **Dedo** | El trazo se dibuja **desplazado hacia arriba** (0–50 px ajustables) para poder ver la punta sin que el dedo la tape. |
+
+Extras para trazos suaves en los tres modos: eventos fusionados del dispositivo (*coalesced events*), un solo puntero activo a la vez y menú contextual desactivado sobre el lienzo (toques largos sin interrupción). El estado muestra el dispositivo detectado al dibujar ("✏️ Lápiz táctil · presión 🎚️").
+
+## 👋 Fácil de usar (para quien nunca dibujó)
+
+La app está pensada para abrirse y *hacer algo en menos de 10 segundos*, sin leer manuales:
+
+- **Pantalla de bienvenida** la primera vez (y botón ❓ Ayuda siempre): 4 botones grandes — 🎓 Aprender (empieza directo la lección del gato), ✏️ Dibujar libre, 🎬 Animar (genera el ejemplo y lo reproduce) y 💥 Cómic (precarga el ejemplo).
+- **Pestañas de modo** en la cabecera: cada modo muestra **solo lo necesario** (en ✏️ Dibujar desaparecen lecciones, animación y cómic; en 🎓 Aprender se ocultan animación/cómic) para no abrumar. El modo elegido se recuerda entre visitas.
+- **Botones grandes** en toda la interfaz (herramientas, colores de 34 px, acciones de 12 px depadding), con icono + palabra, pensados para dedo, mouse y lápiz.
+- **Cartel de bienvenida con acciones directas** (no solo texto): cada botón *hace* la actividad, no solo la explica.
+- **Botón flotante ↩️** sobre la esquina del lienzo: deshacer siempre a mano, sin buscar en menús. En móvil, la barra de acciones (Deshacer/Rehacer/Cuadrícula/Borrar/Guardar) queda fija abajo al hacer scroll.
+- **Lenguaje simple** en los botones de exportación ("Guardar como video" en vez de tecnicismos) y mensajes de ánimo en cada paso ("si te equivocas, no pasa nada").
+- **Diseño estilo cómic:** bordes negros gruesos en todo, sombras duras desplazadas (efecto "viñeta"), fondo de papel crema con puntitos de semitono, colores de imprenta (azul, amarillo y rojo), titulares en mayúsculas con fuente de cartel, botones que se "hunden" al pulsarlos y un ¡POW! decorativo en la cabecera.
+
+## 📷 Escanear dibujos a mano y digitalizarlos
+
+Botón **📷 Escanear dibujo a mano** (también: arrastrar una imagen sobre el lienzo o pegarla con Ctrl+V; en el celular abre la cámara):
+
+1. Eliges/fotografías tu dibujo en papel.
+2. Lo **digitalizas en el navegador** con vista previa en vivo y tres modos:
+   - ✏️ **Líneas transparentes** (por defecto): el papel se vuelve transparente y quedan solo las líneas con bordes suaves — ideal para calcar encima, **colorear con 🪣 Relleno**, animar o meter en una viñeta.
+   - ⬛⬜ **Blanco y negro** con umbral ajustable (efecto escáner).
+   - 🎨 **Foto en color** tal cual.
+3. Ajustes: **giro** (−45° a 45°, para fotos torcidas), **tamaño/encuadre**, **brillo**, **contraste** y **umbral** de las líneas.
+4. **✓ Usar en el lienzo** lo aplica sobre el dibujo actual (con historial: ↩️ Deshacer lo quita) o **💾 Descargar escaneo** guarda el resultado como PNG (transparente en modo líneas).
+
+**✨ Digitalización automática (un clic):** al cargar la foto se ejecuta sola (y con el botón ✨ cuando quieras): **endereza** la imagen estimando el giro por proyección de filas, **recorta** el papel sobrante centrando y acercando el dibujo, **ajusta brillo/contraste** por percentiles y calcula el **umbral óptimo de Otsu**. Tú solo revisas el resultado y pulsas ✓.
+
+Todo el procesamiento de imagen ocurre localmente en el navegador (canvas + píxeles): la foto nunca sale del dispositivo.
+
+## 🛠️ Estructura técnica
+
+- Tres archivos separados y fáciles de mantener: `index.html` (estructura), `style.css` (todos los estilos: base, modo fácil de uso, estilo cómic y estilos de cómic) y `script.js` (toda la lógica: lienzo, tutoriales, animación, cómics, escáner y modos de entrada). Publicable en cualquier hosting estático.
+- Tres capas de canvas: dibujo, guía del tutorial y vista previa de figuras.
+- Las guías de cada paso se definen con formas normalizadas (0–1); agregar una lección nueva es solo añadir un objeto al arreglo `LESSONS` en el script.
+- Responsive: en móvil las lecciones se muestran en carrusel horizontal y el panel del tutorial debajo del lienzo.
+
+## 💡 Ideas de mejora (futuras)
+
+- Guardar el avance en `localStorage` para que el progreso persista entre visitas.
+- Más lecciones (paisajes, animales, letras) y niveles.
+- Modo "calcar desde foto" para practicar sobre cualquier imagen.
+- Publicar gratis en Netlify, Vercel o GitHub Pages subiendo los tres archivos (`index.html`, `style.css`, `script.js`).

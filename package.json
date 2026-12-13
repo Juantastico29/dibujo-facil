@@ -1,0 +1,51 @@
+{
+  "name": "dibujo-facil",
+  "version": "1.0.0",
+  "description": "Dibujo Fácil — app para aprender a dibujar paso a paso (Paint + tutoriales + animación + cómics + escáner)",
+  "main": "electron-main.js",
+  "author": "Dibujo Fácil",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "prepare-www": "node prepare-www.js",
+    "electron": "electron .",
+    "dist": "electron-builder --win nsis",
+    "cap:sync": "node prepare-www.js && cap sync android",
+    "apk:debug": "node prepare-www.js && cap sync android && cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/core": "^6.2.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.4",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.dibujofacil.app",
+    "productName": "Dibujo Fácil",
+    "directories": {
+      "output": "dist"
+    },
+    "icon": "build/icon.png",
+    "files": [
+      "index.html",
+      "style.css",
+      "script.js",
+      "electron-main.js",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "artifactName": "Dibujo-Facil-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Dibujo Fácil"
+    }
+  }
+}

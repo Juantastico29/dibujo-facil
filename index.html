@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dibujo Fácil 🎨 — Aprende a dibujar paso a paso</title>
+<!-- Estilos separados en style.css -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="learn">
+
+<header>
+  <div class="logo">
+    <span>Dibujo Fácil<small>APRENDE A DIBUJAR PASO A PASO</small></span>
+  </div>
+  <nav aria-label="Modos">
+    <button class="hbtn mode-tab active" type="button" data-mode="learn">Aprender</button>
+    <button class="hbtn mode-tab" type="button" data-mode="draw">Dibujar</button>
+    <button class="hbtn mode-tab" type="button" data-mode="anim">Animar</button>
+    <button class="hbtn mode-tab" type="button" data-mode="comic">Cómic</button>
+    <button class="hbtn" id="btnHelp" type="button" aria-label="Ayuda">Ayuda</button>
+    <button class="hbtn primary" id="btnSaveTop" type="button">Guardar</button>
+  </nav>
+</header>
+
+<div class="layout">
+
+  <!-- ===== LESSONS ===== -->
+  <aside id="lessonsPanel">
+    <h2>Aprende a dibujar</h2>
+    <p class="sub">Elige una lección, calca la guía punteada sobre el lienzo y dibuja paso a paso. ¡No necesitas saber dibujar!</p>
+    <div id="lessonList"></div>
+    <div class="tip-box" id="tipBox"><b>Consejo:</b> <span id="tipText">Apoya el dedo o el mouse y muévelo despacio. Las líneas lentas salen más derechas.</span></div>
+  </aside>
+
+  <!-- ===== EDITOR ===== -->
+  <main>
+    <section id="welcomeBanner">
+      <button id="welcomeClose" type="button" aria-label="Cerrar">✕</button>
+      <h1>Aprender a dibujar es fácil</h1>
+      <p>Todo dibujo es solo unas pocas <b>formas simples</b>: círculos, cuadrados y triángulos. Aquí te muestro la guía y tú solo tienes que <b>calcarla</b>, paso a paso y sin miedo a equivocarte.</p>
+      <div class="big-actions">
+        <button class="big-action" type="button" data-banner="learn">🎓<b>Aprendo a dibujar</b><span>Una lección paso a paso calcando la guía</span></button>
+        <button class="big-action" type="button" data-banner="draw">✏️<b>Dibujo libre</b><span>Un lienzo en blanco para lo que quieras</span></button>
+        <button class="big-action" type="button" data-banner="anim">🎬<b>Animo un dibujo</b><span>Cuadro a cuadro, como las caricaturas</span></button>
+        <button class="big-action" type="button" data-banner="comic">💥<b>Hago un cómic</b><span>Viñetas con bocadillos de diálogo</span></button>
+      </div>
+    </section>
+
+    <section class="card editor">
+      <div class="toolbar">
+        <div class="tool-group">
+          <label class="tlabel">Herramientas</label>
+          <div class="tool-row" id="toolRow">
+            <button class="tool-btn selected" type="button" data-tool="brush"><span class="ic">✏️</span>Lápiz</button>
+            <button class="tool-btn" type="button" data-tool="eraser"><span class="ic">🧽</span>Borrador</button>
+            <button class="tool-btn" type="button" data-tool="line"><span class="ic">╱</span>Línea</button>
+            <button class="tool-btn" type="button" data-tool="rect"><span class="ic">⬚</span>Cuadrado</button>
+            <button class="tool-btn" type="button" data-tool="circle"><span class="ic">○</span>Círculo</button>
+            <button class="tool-btn" type="button" data-tool="fill"><span class="ic">🪣</span>Relleno</button>
+            <button class="tool-btn" type="button" data-tool="bubble"><span class="ic">💬</span>Bocadillo</button>
+          </div>
+          <label class="check"><input type="checkbox" id="chkFillShape"> Rellenar las figuras</label>
+        </div>
+
+        <div class="tool-group">
+          <label class="tlabel">Modo de dibujo</label>
+          <div class="tool-row" id="inputModeRow">
+            <button class="tool-btn selected" type="button" data-inputmode="auto"><span class="ic">🤖</span>Automático</button>
+            <button class="tool-btn" type="button" data-inputmode="mouse"><span class="ic">🖱️</span>Mouse</button>
+            <button class="tool-btn" type="button" data-inputmode="pen"><span class="ic">✏️</span>Lápiz táctil</button>
+            <button class="tool-btn" type="button" data-inputmode="touch"><span class="ic">👆</span>Dedo</button>
+          </div>
+          <div id="inputStatus">🤖 Automático: detecta mouse, lápiz o dedo al dibujar.</div>
+          <label class="check"><input type="checkbox" id="chkPressure" checked> 🎚️ Presión del lápiz sensible</label>
+          <div class="size-wrap" style="margin-top:2px;">
+            <span style="font-size:.82rem; font-weight:700; color:var(--muted);">↕️ Trazo del dedo:</span>
+            <input type="range" id="fingerOffsetRange" min="0" max="50" value="24" style="width:92px;">
+            <span id="fingerOffsetVal" style="font-size:.82rem; font-weight:800; color:var(--muted);">24 px</span>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <label class="tlabel">Tamaño del trazo</label>
+          <div class="size-wrap">
+            <div id="sizePreview"><div id="sizeDot" style="width:6px;height:6px;"></div></div>
+            <input type="range" id="sizeRange" min="2" max="40" value="6">
+            <span id="sizeVal">6 px</span>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <label class="tlabel">Tipo de trazo</label>
+          <div class="tool-row" id="brushTypeRow">
+            <button class="tool-btn" type="button" data-brushtype="mina"><span class="ic">✏️</span>Mina fina</button>
+            <button class="tool-btn selected" type="button" data-brushtype="normal"><span class="ic">🖍️</span>Lápiz</button>
+            <button class="tool-btn" type="button" data-brushtype="plumon"><span class="ic">🖊️</span>Plumón</button>
+            <button class="tool-btn" type="button" data-brushtype="pincel"><span class="ic">🖌️</span>Pincel</button>
+            <button class="tool-btn" type="button" data-brushtype="tinta"><span class="ic">🖋️</span>Tinta</button>
+          </div>
+          <div style="font-size:.72rem; color:var(--muted); font-weight:700; margin-top:6px;">Solo para la herramienta ✏️ Lápiz</div>
+        </div>
+
+        <div class="tool-group">
+          <label class="tlabel">Colores</label>
+          <div class="palette" id="palette"></div>
+          <div class="palette" id="extraPalette" hidden></div>
+          <div class="recent-row" id="recentRow" hidden><span>RECIENTES</span><div class="palette-recent" id="recentPalette"></div></div>
+          <div class="custom-color">
+            <input type="color" id="customColor" value="#7c5cff">
+            <span>Otro color</span>
+          </div>
+          <button class="abtn" id="btnMoreColors" type="button" style="margin-top:8px; padding:8px 14px; font-size:.84rem;">＋ Más colores</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="drawCanvas" width="900" height="600"></canvas>
+        <canvas id="guideCanvas" width="900" height="600"></canvas>
+        <canvas id="previewCanvas" width="900" height="600"></canvas>
+        <div id="brushCursor" hidden></div>
+        <button id="btnUndoFloat" type="button" aria-label="Deshacer último trazo" title="Deshacer (Ctrl+Z)">↩️</button>
+        <div id="bubbleInputWrap" hidden>
+          <input id="bubbleTextInput" type="text" placeholder="Escribe lo que dice… ✍️" maxlength="80">
+          <button class="bbtn" id="btnBubbleOk" type="button" title="Poner el texto">✓</button>
+          <button class="bbtn" id="btnBubbleCancel" type="button" title="Cancelar">✕</button>
+        </div>
+      </div>
+
+      <div class="canvas-actions">
+        <button class="abtn" id="btnUndo" type="button" disabled>↩️ Deshacer</button>
+        <button class="abtn" id="btnRedo" type="button" disabled>↪️ Rehacer</button>
+        <button class="abtn" id="btnGrid" type="button">🔲 Cuadrícula: OFF</button>
+        <button class="abtn" id="btnScan" type="button">📷 Escanear dibujo a mano</button>
+        <button class="abtn danger" id="btnClear" type="button">🗑️ Borrar todo</button>
+        <button class="abtn save" id="btnSave" type="button">💾 Guardar mi dibujo</button>
+      </div>
+      <p class="canvas-hint">✨ Tip: si te equivocas, no pasa nada — usa <b>↩️ Deshacer</b> o el <b>borrador</b> y sigue intentando.</p>
+
+      <!-- ===== ANIMACIÓN CUADRO A CUADRO ===== -->
+      <section class="anim-panel" id="animPanel">
+        <h3>Animación cuadro a cuadro</h3>
+        <p class="anim-help">
+          Así se hacen las caricaturas: <b>1)</b> dibuja una escena y pulsa 📸 Capturar fotograma ·
+          <b>2)</b> mueve solo un poquito algo (una pelota, una mano…) y captura de nuevo ·
+          <b>3)</b> repite. Al reproducir, ¡tu dibujo cobra vida! Activa 🧅 <b>Papel cebolla</b> para ver el fotograma anterior como fantasma y calcar el movimiento.
+        </p>
+        <div class="anim-btns">
+          <button class="abtn" id="btnCaptureFrame" type="button">📸 Capturar fotograma</button>
+          <button class="abtn" id="btnBlankNext" type="button">🆕 Lienzo para el siguiente</button>
+          <button class="abtn" id="btnDemoAnim" type="button">✨ Ejemplo: pelota que rebota</button>
+          <button class="abtn save" id="btnOpenPlayer" type="button">▶ Reproducir animación</button>
+        </div>
+
+        <div class="timeline" id="timeline">
+          <div class="timeline-empty">🎞️ Todavía no hay fotogramas.<br>Dibuja algo arriba y pulsa <b>📸 Capturar fotograma</b>.</div>
+        </div>
+
+        <div class="anim-subrow">
+          <span id="frameInfo">Fotogramas: 0</span>
+          <button class="abtn" id="btnDupFrame" type="button" disabled>⧉ Duplicar</button>
+          <button class="abtn danger" id="btnDelFrame" type="button" disabled>🗑️ Borrar fotograma</button>
+          <button class="abtn" id="btnMoveFrameL" type="button" disabled>⬅️ Mover antes</button>
+          <button class="abtn" id="btnMoveFrameR" type="button" disabled>Mover después ➡️</button>
+        </div>
+
+        <div class="anim-subrow">
+          <label class="lbl"><input type="checkbox" id="chkOnion"> 🧅 Papel cebolla (ver fotograma anterior)</label>
+          <input type="range" id="onionRange" min="10" max="70" value="30">
+          <span id="onionVal" style="font-weight:800; font-size:.85rem; color:var(--muted);">30%</span>
+        </div>
+
+        <div class="anim-subrow">
+          <span class="lbl">🎞️ Velocidad:</span>
+          <input type="range" id="animFpsRange" min="1" max="12" value="6">
+          <span id="fpsVal" style="font-weight:800; font-size:.85rem; color:var(--muted);">6 fps</span>
+          <span class="lbl" style="margin-left:auto;">📤 Exportar:</span>
+          <button class="abtn" id="btnExportVideo" type="button">🎞️ Guardar como video</button>
+          <button class="abtn" id="btnExportSheet" type="button">🖼️ Guardar los fotogramas</button>
+        </div>
+      </section>
+
+      <!-- ===== CÓMIC POR VIÑETAS ===== -->
+      <section class="comic-panel-sec" id="comicPanelSec">
+        <h3>Crea tu cómic por viñetas</h3>
+        <p class="anim-help">
+          <b>1)</b> Elige cuántas viñetas quieres. <b>2)</b> Pulsa una viñeta para empezar a dibujarla en el lienzo grande de arriba.
+          <b>3)</b> Usa 💬 <b>Bocadillo</b> para los diálogos (arrastra, escribe y pulsa ✓). <b>4)</b> Cambia de viñeta y sigue la historia… ¡y exporta tu página!
+        </p>
+        <div class="anim-btns" style="margin-bottom:10px;">
+          <span style="font-weight:800;">Estilo:</span>
+          <button class="abtn comic-style-btn" type="button" data-comicstyle="manga">Manga</button>
+          <button class="abtn comic-style-btn" type="button" data-comicstyle="americano">Superhéroes</button>
+          <button class="abtn comic-style-btn" type="button" data-comicstyle="franco">Franco-belga</button>
+          <button class="abtn comic-style-btn" type="button" data-comicstyle="humor">Humor infantil</button>
+          <button class="abtn comic-style-btn" type="button" data-comicstyle="clasico">Tira clásica</button>
+          <button class="abtn comic-style-btn" type="button" data-comicstyle="webtoon">Webtoon vertical</button>
+        </div>
+        <div id="comicStyleDesc">Superhéroes: colores primarios bien saturados, marcos gruesos y papel crema de periódico.</div>
+        <div class="anim-btns">
+          <button class="abtn comic-layout-btn" type="button" data-layout="2">2 viñetas</button>
+          <button class="abtn comic-layout-btn" type="button" data-layout="3">3 viñetas</button>
+          <button class="abtn comic-layout-btn" type="button" data-layout="4">4 viñetas</button>
+          <button class="abtn comic-layout-btn" type="button" data-layout="6">6 viñetas</button>
+          <input id="comicTitle" type="text" value="Mi cómic" maxlength="60" placeholder="Título del cómic…">
+          <button class="abtn" id="btnDemoComic" type="button">✨ Ejemplo de cómic</button>
+          <button class="abtn save" id="btnExportComic" type="button">💾 Exportar mi cómic (.png)</button>
+        </div>
+        <div class="comic-strip" id="comicStrip">
+          <div class="comic-strip-empty">💥 Todavía no hay viñetas.<br>Elige arriba cuántas quieres (2, 3, 4 o 6) y a crear tu historia.</div>
+        </div>
+        <div class="anim-subrow" style="margin-bottom:0;">
+          <span id="comicInfo" style="font-size:.85rem; font-weight:800; color:var(--primary-dark); margin-right:auto;">Sin viñetas todavía</span>
+          <span style="font-size:.82rem; color:var(--muted);">La viñeta marcada en naranja se edita en el lienzo grande ↑ · Cada viñeta guarda su dibujo automáticamente</span>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- ===== TUTORIAL ===== -->
+  <aside id="tutorialPanel" hidden>
+    <h2 id="tutTitle">🎓 Lección</h2>
+    <div class="progress-track"><div id="progressBar"></div></div>
+    <div class="progress-text" id="progressText">Paso 1 de 1</div>
+
+    <div class="step-card">
+      <span id="stepEmoji">⭕</span>
+      <h3 id="stepTitle">Paso 1</h3>
+      <p id="stepText"></p>
+      <div id="stepTip" hidden></div>
+    </div>
+
+    <div class="dots" id="stepDots"></div>
+
+    <div class="tut-controls">
+      <button class="abtn" id="btnPrev" type="button">⬅️ Anterior</button>
+      <button class="abtn" id="btnNext" type="button">Ya lo dibujé ➡️</button>
+    </div>
+
+    <div class="guide-ctrl">
+      <div class="row">
+        <button class="abtn" id="btnToggleGuide" type="button" style="flex:1;">👁️ Guía: visible</button>
+      </div>
+      <div class="row">
+        <span>🔅 Guía suave</span>
+        <input type="range" id="guideAlphaRange" min="15" max="95" value="60">
+        <span id="guideAlphaVal">60%</span>
+      </div>
+      <div class="row">
+        <span style="color:var(--muted); font-weight:600;">Calca las líneas punteadas azules. Cuando termines un paso, pulsa “Ya lo dibujé”.</span>
+      </div>
+    </div>
+
+    <button class="abtn" id="btnExitTut" type="button">✏️ Salir al dibujo libre</button>
+  </aside>
+</div>
+
+<!-- ===== CELEBRATION MODAL ===== -->
+<div class="modal-overlay" id="celebrateModal" hidden>
+  <div class="modal" id="celebrateBox">
+    <span class="big">🎉</span>
+    <h2 id="celebrateTitle">¡Felicidades!</h2>
+    <p id="celebrateText">¡Lo lograste! Terminaste la lección. Guarda tu dibujo y compártelo con quien quieras.</p>
+    <div class="mbtns">
+      <button class="abtn save" id="btnSaveCelebrate" type="button" style="margin-left:0;">💾 Guardar mi dibujo</button>
+      <button class="abtn" id="btnKeepDrawing" type="button">🎨 Seguir coloreando</button>
+      <button class="abtn" id="btnAnotherLesson" type="button">📚 Elegir otra lección</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== REPRODUCTOR DE ANIMACIÓN ===== -->
+<div class="modal-overlay" id="animModal" hidden>
+  <div class="modal modal-wide">
+    <h2 style="margin-top:0;">🎬 Tu animación</h2>
+    <canvas id="animCanvas" width="900" height="600"></canvas>
+    <div class="play-controls">
+      <button class="abtn" id="btnPlayPrev" type="button">⏮ Anterior</button>
+      <button class="abtn" id="btnPlayPause" type="button">▶ Reproducir</button>
+      <button class="abtn" id="btnPlayNext" type="button">Siguiente ⏭</button>
+      <span id="playCounter">1 / 1</span>
+    </div>
+    <div class="anim-subrow" style="justify-content:center; margin-bottom:16px;">
+      <span class="lbl">🎞️ Velocidad:</span>
+      <input type="range" id="animFpsRangeM" min="1" max="12" value="6">
+      <span id="fpsValM" style="font-weight:800; font-size:.85rem; color:var(--muted);">6 fps</span>
+      <label class="lbl"><input type="checkbox" id="chkLoop" checked> 🔁 Repetir</label>
+    </div>
+    <button class="abtn" id="btnClosePlayer" type="button" style="width:100%;">✕ Cerrar reproductor</button>
+  </div>
+</div>
+
+<!-- ===== BIENVENIDA / AYUDA ===== -->
+<div class="modal-overlay" id="welcomeModal" hidden>
+  <div class="modal modal-wide welcome-modal">
+    <h2>Bienvenido a Dibujo Fácil</h2>
+    <p>¿Qué quieres hacer hoy? Elige una opción — puedes cambiar cuando quieras con los botones grandes de arriba. No hay forma de equivocarse: todo se puede deshacer ↩️.</p>
+    <div class="choice-grid">
+      <button class="choice-btn" type="button" data-welcome="learn">🎓<b>Aprender a dibujar</b><span>Un gato paso a paso, calcando la guía punteada</span></button>
+      <button class="choice-btn" type="button" data-welcome="draw">✏️<b>Dibujar libre</b><span>Un lienzo en blanco, con lápiz, colores y formas</span></button>
+      <button class="choice-btn" type="button" data-welcome="anim">🎬<b>Animar un dibujo</b><span>Una caricatura cuadro a cuadro, fotograma a fotograma</span></button>
+      <button class="choice-btn" type="button" data-welcome="comic">💥<b>Hacer un cómic</b><span>Viñetas con diálogos en bocadillos 💬</span></button>
+    </div>
+    <p class="welcome-foot">💡 <b>Atajos útiles:</b> Ctrl+Z deshace · Con lápiz táctil, aprieta suave para líneas finas y fuerte para gruesas · 👆 con el dedo, el trazo se dibuja un poco por encima para que puedas verlo. Todo funciona sin internet y tus dibujos se guardan como imágenes en tu equipo.</p>
+  </div>
+</div>
+
+<!-- ===== ESCANEAR DIBUJO A MANO ===== -->
+<input type="file" id="scanFileInput" accept="image/*" capture="environment" hidden>
+<div class="modal-overlay" id="scanModal" hidden>
+  <div class="modal modal-wide">
+    <h2>Escanear un dibujo a mano</h2>
+    <p>Digitaliza tu dibujo en papel y úsalo en el lienzo: calca sobre él, coloréalo, anímalo o ponlo en una viñeta. Ajusta la imagen hasta que se vea bien.</p>
+    <div class="scan-preview-wrap"><canvas id="scanPreviewCanvas" width="900" height="600"></canvas></div>
+    <button class="abtn save" id="btnScanAuto" type="button" style="width:100%; margin-top:12px;">✨ Digitalizar automáticamente (un clic)</button>
+    <div class="scan-controls">
+      <label>Modo de digitalización
+        <select id="scanMode">
+          <option value="lines" selected>✏️ Líneas transparentes (para calcar y colorear)</option>
+          <option value="bw">⬛⬜ Blanco y negro (como escáner)</option>
+          <option value="color">🎨 Foto en color</option>
+        </select>
+      </label>
+      <label id="scanThrLabel">Umbral: qué tan marcadas quedan las líneas <span id="scanThrVal">140</span>
+        <input type="range" id="scanThreshold" min="60" max="230" value="140">
+      </label>
+      <label>Giro de la foto <span id="scanRotVal">0°</span><input type="range" id="scanRotate" min="-45" max="45" value="0"></label>
+      <label>Tamaño / encuadre <span id="scanZoomVal">100%</span><input type="range" id="scanZoom" min="60" max="240" value="100"></label>
+      <label>Brillo <span id="scanBriVal">0</span><input type="range" id="scanBright" min="-80" max="80" value="0"></label>
+      <label>Contraste <span id="scanConVal">0</span><input type="range" id="scanContrast" min="-80" max="80" value="0"></label>
+    </div>
+    <div class="scan-btns">
+      <button class="abtn" id="btnScanAgain" type="button">📷 Otra foto</button>
+      <button class="abtn" id="btnScanDownload" type="button">💾 Descargar escaneo</button>
+      <button class="abtn" id="btnScanCancel" type="button">✕ Cancelar</button>
+      <button class="abtn save" id="btnScanApply" type="button">✓ Usar en el lienzo</button>
+    </div>
+    <p class="welcome-foot">💡 Consejo: foto de frente, con buena luz y sin sombras. También puedes <b>arrastrar una imagen</b> sobre el lienzo o <b>pegarla</b> con Ctrl+V.</p>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<!-- Lógica separada en script.js -->
+<script src="script.js"></script>
+</body>
+</html>

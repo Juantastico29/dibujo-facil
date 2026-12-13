@@ -1,0 +1,23 @@
+# Netlify: sitio estático. Al construir, prepare-www.js copia
+# index.html + style.css + script.js a www/ y se publica www/.
+# (Si despliegas arrastrando la carpeta a mano, arrastra la raíz
+#  del proyecto o la carpeta www/: ambas tienen index.html.)
+[build]
+  publish = "www"
+  command = "node prepare-www.js"
+
+# Que el navegador no guarde en caché los archivos al editarlos
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"

@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "msedge",
+      "request": "launch",
+      "name": "Ejecutar Dibujo Fácil (Run)",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "Servir Dibujo Fácil"
+    },
+    {
+      "type": "chrome",
+      "request": "launch",
+      "name": "Ejecutar Dibujo Fácil en Chrome (Run)",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "Servir Dibujo Fácil"
+    }
+  ]
+}
