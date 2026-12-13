@@ -1088,8 +1088,9 @@ document.getElementById('btnExportVideo').addEventListener('click', async () => 
     const vc = document.createElement('canvas'); vc.width = W; vc.height = H;
     const vctx = vc.getContext('2d');
     const stream = vc.captureStream(animFps);
-    const mime = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']
+    const mime = ['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']
       .find(m => window.MediaRecorder.isTypeSupported(m)) || '';
+    const isMp4 = mime.startsWith('video/mp4');
     const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 5000000 } : undefined);
     const chunks = [];
     rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
@@ -1102,9 +1103,11 @@ document.getElementById('btnExportVideo').addEventListener('click', async () => 
       await sleep(Math.round(1000 / animFps));
     }
     rec.stop(); await done;
-    const blob = new Blob(chunks, { type: 'video/webm' });
-    downloadAsset(blob, 'mi-animacion.webm');
-    toast('💾 ¡Video guardado! Busca “mi-animacion.webm” en tus descargas.');
+    const blob = new Blob(chunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
+    downloadAsset(blob, isMp4 ? 'mi-animacion.mp4' : 'mi-animacion.webm');
+    toast(isMp4
+      ? '💾 ¡Video MP4 guardado! Busca “mi-animacion.mp4” en tus descargas.'
+      : '💾 ¡Video guardado! (WebM: este navegador no graba MP4) Busca “mi-animacion.webm”.');
   } catch (err){
     console.error(err);
     toast('😕 No se pudo crear el video en este navegador.');
