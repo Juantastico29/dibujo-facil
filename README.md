@@ -105,6 +105,32 @@ Todo el procesamiento de imagen ocurre localmente en el navegador (canvas + píx
 - Las guías de cada paso se definen con formas normalizadas (0–1); agregar una lección nueva es solo añadir un objeto al arreglo `LESSONS` en el script.
 - Responsive: en móvil las lecciones se muestran en carrusel horizontal y el panel del tutorial debajo del lienzo.
 
+## 🚀 Publicar y compilar
+
+El repositorio Git ya está inicializado y confirmado localmente (rama `main`). Para publicar en GitHub y Netlify solo falta tu cuenta (inicio de sesión interactivo):
+
+### GitHub
+- **Desde VS Code (recomendado):** `Ctrl+Shift+G` → **Publish to GitHub** e inicia sesión con tu cuenta.
+- **Con GitHub CLI:** `winget install GitHub.cli` → `gh auth login` → `gh repo create dibujo-facil --public --source=. --push`
+
+### Netlify
+- **Arrastrar y soltar:** entra a [app.netlify.com/drop](https://app.netlify.com/drop) y arrastra la carpeta del proyecto (o la carpeta `www/` tras `npm run prepare-www`).
+- **Desde GitHub:** conecta el repo en Netlify; `netlify.toml` ya viene listo (compila con `node prepare-www.js` y publica `www/`).
+
+### 🖥️ Programa de escritorio (Windows .exe instalable)
+```bash
+npm install
+npm run dist        # genera dist/Dibujo-Facil-Setup-1.0.0.exe (instalador NSIS)
+```
+En `dist/win-unpacked/` también queda la app sin instalar (`Dibujo Fácil.exe`). El instalador permite elegir carpeta y crea accesos en escritorio y menú Inicio.
+
+### 📱 APK de Android (Capacitor)
+```bash
+npm install
+npm run apk:debug   # genera android/app/build/outputs/apk/debug/app-debug.apk
+```
+Copia en la raíz: `DibujoFacil-debug.apk` (firmado con clave de depuración — instalable en cualquier Android activando "orígenes desconocidos"; para Play Store hace falta una clave de publicación propia y compilar en modo release).
+
 ## 💡 Ideas de mejora (futuras)
 
 - Guardar el avance en `localStorage` para que el progreso persista entre visitas.
