@@ -117,7 +117,7 @@ Botón **📁 Proyectos** en la cabecera (funciona igual en web, PC y APK, todo 
 
 - **👤 Perfiles:** crea un perfil por persona (＋ Nuevo perfil, o cámbialos con la lista). Cada perfil guarda **sus lecciones completadas** y **sus proyectos** por separado.
 - **📂 Proyectos:** ＋ Nuevo proyecto (lienzo en blanco con nombre), abrir uno existente, renombrarlo o borrarlo. Cada proyecto guarda una miniatura y la fecha.
-- El proyecto activo se **autoguardada solo al dibujar** y se restaura al reabrir la app; cambiar de perfil/proyecto guarda primero lo que tenías en curso. Si el espacio se llena, la app degrada el guardado a JPEG liviano y avisa.
+- El proyecto activo se **autoguardada solo al dibujar** y se restaura al reabrir la app; cambiar de perfil/proyecto guarda primero lo que tenías en curso. Si el espacio se llena, la app degrada el guardado a JPEG liviano y avisa. Los diálogos de renombrar/confirmar son **propios** (el `prompt()`/`confirm()` nativo no aparece en el WebView de Android) y el guardado en el APK usa el puente nativo disponible (`nativePromise`, proxy de Plugins o callback) con imagen optimizada si es muy grande, para que no falle por mensajes gigantes.
 
 ## 🚀 Publicar y compilar
 

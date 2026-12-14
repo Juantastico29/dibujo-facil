@@ -388,6 +388,19 @@
   </div>
 </div>
 
+<!-- Diálogo propio (prompt/confirm): el nativo no aparece en el WebView de Android -->
+<div class="modal-overlay" id="inputDialogModal" hidden>
+  <div class="modal input-dialog">
+    <h2 id="inputDialogTitle">Confirmar</h2>
+    <p id="inputDialogMessage"></p>
+    <input id="inputDialogInput" type="text" placeholder="" maxlength="80">
+    <div class="input-dialog-btns">
+      <button class="abtn" id="inputDialogCancel" type="button">Cancelar</button>
+      <button class="abtn save" id="inputDialogOk" type="button">Aceptar</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" role="status"></div>
 
 <!-- Librería para muxear MP4 (WebCodecs) y lógica separada en script.js -->

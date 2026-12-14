@@ -328,9 +328,10 @@ drawCanvas.addEventListener('pointerup', endPointer);
 drawCanvas.addEventListener('pointercancel', endPointer);
 
 /* ---------- Acciones del lienzo ---------- */
-document.getElementById('btnClear').addEventListener('click', () => {
-  if (!confirm('¿Seguro que quieres borrar todo el dibujo? Puedes deshacerlo con ↩️ Deshacer.')) return;
-  pushHistory(); clearWhite(dctx); syncActivePanel(); toast('🗑️ Lienzo limpio. ¡A dibujar de nuevo!');
+document.getElementById('btnClear').addEventListener('click', async () => {
+  if (!await appConfirm('¿Borrar todo el dibujo?', 'Puedes deshacerlo con ↩️ Deshacer.', 'Sí, borrar todo')) return;
+  pushHistory(); clearWhite(dctx); syncActivePanel(); scheduleAutosave();
+  toast('🗑️ Lienzo limpio. ¡A dibujar de nuevo!');
 });
 const btnGrid = document.getElementById('btnGrid');
 btnGrid.addEventListener('click', () => {
@@ -367,11 +368,12 @@ function downloadAsset(source, filename){
   });
   toDataUrl(source).then(async dataUrl => {
     try {
-      const written = await window.Capacitor.nativePromise('Filesystem', 'writeFile',
-        { path: filename, data: dataUrl, directory: 'DOCUMENTS' });
+      const optimized = await optimizeNativeDataUrl(dataUrl);
+      const written = await capNativeCall('Filesystem', 'writeFile',
+        { path: filename, data: optimized, directory: 'DOCUMENTS' });
       toast('💾 ¡Dibujo guardado! Elige dónde conservarlo:');
       try {
-        await window.Capacitor.nativePromise('Share', 'share',
+        await capNativeCall('Share', 'share',
           { title: 'Dibujo Fácil', files: [written.uri], dialogTitle: 'Guardar mi dibujo' });
       } catch(_){ /* el usuario cerró el menú: el archivo ya quedó guardado */ }
     } catch (err) {
@@ -394,8 +396,7 @@ let autosaveTimer = null;
 function scheduleAutosave(){
   clearTimeout(autosaveTimer);
   autosaveTimer = setTimeout(() => {
-    try { localStorage.setItem('dibujoFacilLienzo', drawCanvas.toDataURL('image/png')); } catch(_){}
-    saveCurrentProject(true); // también dentro del proyecto activo de tu perfil
+    saveCurrentProject(true); // dentro del proyecto activo de tu perfil (sin duplicar en la clave vieja)
   }, 500);
 }
 function restoreAutosavedDrawing(){
@@ -949,9 +950,9 @@ btnDupFrame.addEventListener('click', () => {
   renderTimeline(); renderGuideLayer();
   toast('⧉ Fotograma duplicado (#' + (selectedFrame+1) + '). Útil para repetir un movimiento.');
 });
-btnDelFrame.addEventListener('click', () => {
+btnDelFrame.addEventListener('click', async () => {
   if (selectedFrame < 0) return;
-  if (!confirm('¿Borrar el fotograma #' + (selectedFrame+1) + '?')) return;
+  if (!await appConfirm('Borrar fotograma', '¿Borrar el fotograma #' + (selectedFrame+1) + '?', 'Sí, borrar')) return;
   frames.splice(selectedFrame, 1);
   selectedFrame = Math.min(selectedFrame, frames.length - 1);
   renderTimeline(); renderGuideLayer();
@@ -2376,7 +2377,7 @@ function saveCurrentProject(silent){
     pr = { id: projUid(), name: 'Mi dibujo', updated: Date.now(), canvas: null };
     prof.projects.unshift(pr); prof.activeProjectId = pr.id;
   }
-  pr.canvas = drawCanvas.toDataURL('image/png');
+  pr.canvas = projectCanvasDataUrl();
   pr.updated = Date.now();
   if (!persistProfiles()){
     // Cuota llena: reintentar con JPEG liviano a tamaño lógico
@@ -2502,17 +2503,29 @@ function renderProjectList(){
     }
     const bRen = document.createElement('button');
     bRen.type = 'button'; bRen.className = 'abtn'; bRen.textContent = 'Renombrar';
-    bRen.addEventListener('click', () => {
-      const nuevo = prompt('Nuevo nombre para el proyecto:', pr.name);
+    bRen.addEventListener('click', async () => {
+      const nuevo = await appPrompt('Nuevo nombre para el proyecto', pr.name);
       if (nuevo && nuevo.trim()){
+        const viejo = pr.name;
         pr.name = nuevo.trim(); pr.updated = Date.now();
-        persistProfiles(); updateProjectsButton(); renderProjectList();
+        if (!persistProfiles()){
+          const act = activeProject();
+          if (act && act.canvas) act.canvas = await downsizedJpegAsync(act.canvas);
+          if (!persistProfiles()){
+            pr.name = viejo;
+            toast('⚠️ Sin espacio: borra un proyecto viejo e inténtalo de nuevo.');
+            renderProjectList();
+            return;
+          }
+        }
+        updateProjectsButton(); renderProjectList();
+        toast('✏️ Proyecto renombrado a «' + pr.name + '».');
       }
     });
     const bDel = document.createElement('button');
     bDel.type = 'button'; bDel.className = 'abtn danger'; bDel.textContent = 'Borrar';
-    bDel.addEventListener('click', () => {
-      if (!confirm('¿Borrar el proyecto «' + pr.name + '»? No se puede recuperar.')) return;
+    bDel.addEventListener('click', async () => {
+      if (!await appConfirm('Borrar proyecto', '¿Borrar el proyecto «' + pr.name + '»? No se puede recuperar.', 'Sí, borrar')) return;
       const wasActive = pr.id === prof.activeProjectId;
       prof.projects = prof.projects.filter(p => p.id !== pr.id);
       if (wasActive){
@@ -2554,8 +2567,8 @@ document.getElementById('newProjectName').addEventListener('keydown', e => {
   if (e.key === 'Enter'){ e.preventDefault(); document.getElementById('btnNewProject').click(); }
 });
 document.getElementById('profileSelect').addEventListener('change', e => switchProfile(e.target.value));
-document.getElementById('btnNewProfile').addEventListener('click', () => {
-  const nombre = (prompt('Nombre del nuevo perfil (para otra persona):') || '').trim();
+document.getElementById('btnNewProfile').addEventListener('click', async () => {
+  const nombre = ((await appPrompt('Nombre del nuevo perfil', '')) || '').trim();
   if (!nombre) return;
   if (profilesStore.profiles[nombre]){ toast('👤 Ya existe un perfil con ese nombre.'); return; }
   profilesStore.profiles[nombre] = defaultProfileData();
@@ -2653,10 +2666,10 @@ document.getElementById('btnCopyPanel').addEventListener('click', () => {
   renderComicStrip(); scheduleComicSave();
   toast('⧉ Viñeta copiada a la siguiente.');
 });
-document.getElementById('btnClearPanel').addEventListener('click', () => {
+document.getElementById('btnClearPanel').addEventListener('click', async () => {
   const p = activePanelObj();
   if (!p){ toast('💥 Primero elige cuántas viñetas quieres.'); return; }
-  if (!confirm('¿Vaciar esta viñeta? Se borra su dibujo (puedes deshacer el lienzo con ↩️).')) return;
+  if (!await appConfirm('Vaciar viñeta', 'Se borra su dibujo (puedes deshacer el lienzo con ↩️).', 'Sí, vaciar')) return;
   p.src = getBlankSrc();
   renderComicStrip();
   loadPanel(activePanel, true);
@@ -2727,6 +2740,102 @@ function applyComicState(state){
 /* Al arrancar: si el proyecto activo tenía cómic guardado, restaurarlo */
 const _startupProject = activeProject();
 if (_startupProject && _startupProject.comic) applyComicState(_startupProject.comic);
+
+/* ============================================================
+   DIÁLOGOS PROPIOS (prompt/confirm) + PUENTE NATIVO ROBUSTO
+   En el WebView de Android, window.prompt/confirm no se muestran:
+   renombrar proyectos/perfiles y confirmar borrados no funcionaba.
+   Aquí todo pasa por un modal propio que funciona en web, PC y APK.
+   ============================================================ */
+const inputDialogModalEl = document.getElementById('inputDialogModal');
+const inputDialogTitleEl = document.getElementById('inputDialogTitle');
+const inputDialogMessageEl = document.getElementById('inputDialogMessage');
+const inputDialogInputEl = document.getElementById('inputDialogInput');
+const inputDialogOkEl = document.getElementById('inputDialogOk');
+const inputDialogCancelEl = document.getElementById('inputDialogCancel');
+let dialogResolve = null;
+let dialogIsPrompt = false;
+
+function openAppDialog(opts){
+  return new Promise(resolve => {
+    dialogResolve = resolve;
+    dialogIsPrompt = !!opts.prompt;
+    inputDialogTitleEl.textContent = opts.title || 'Confirmar';
+    inputDialogMessageEl.textContent = opts.message || '';
+    inputDialogMessageEl.style.display = opts.message ? '' : 'none';
+    inputDialogInputEl.style.display = opts.prompt ? '' : 'none';
+    inputDialogInputEl.value = opts.value || '';
+    inputDialogInputEl.placeholder = opts.placeholder || '';
+    inputDialogOkEl.textContent = opts.okText || 'Aceptar';
+    inputDialogModalEl.hidden = false;
+    if (opts.prompt){
+      setTimeout(() => { try { inputDialogInputEl.focus(); inputDialogInputEl.select(); } catch(_){} }, 60);
+    }
+  });
+}
+function closeAppDialog(result){
+  inputDialogModalEl.hidden = true;
+  if (dialogResolve){ const r = dialogResolve; dialogResolve = null; r(result); }
+}
+inputDialogOkEl.addEventListener('click', () =>
+  closeAppDialog(dialogIsPrompt ? inputDialogInputEl.value : true));
+inputDialogCancelEl.addEventListener('click', () =>
+  closeAppDialog(dialogIsPrompt ? null : false));
+inputDialogInputEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ e.preventDefault(); inputDialogOkEl.click(); }
+});
+inputDialogModalEl.addEventListener('click', e => {
+  if (e.target === inputDialogModalEl) closeAppDialog(dialogIsPrompt ? null : false);
+});
+function appPrompt(title, initial){
+  return openAppDialog({ title, prompt: true, value: initial || '', placeholder: 'Escribe aquí…', okText: 'Guardar' });
+}
+function appConfirm(title, message, okText){
+  return openAppDialog({ title, message, okText: okText || 'Sí' }).then(v => !!v);
+}
+
+/* Llamada al puente nativo de Capacitor por cualquier vía disponible:
+   nativePromise (directa), proxy en Plugins o nativeCallback. */
+function capNativeCall(plugin, method, opts){
+  const Cap = window.Capacitor;
+  if (!Cap) return Promise.reject(new Error('Capacitor no disponible'));
+  if (typeof Cap.nativePromise === 'function') return Cap.nativePromise(plugin, method, opts);
+  const proxy = Cap.Plugins && Cap.Plugins[plugin];
+  if (proxy && typeof proxy[method] === 'function') return proxy[method](opts);
+  if (typeof Cap.nativeCallback === 'function'){
+    return new Promise((resolve, reject) =>
+      Cap.nativeCallback(plugin, method, opts, (err, res) => err ? reject(err) : resolve(res)));
+  }
+  return Promise.reject(new Error('Puente nativo no disponible para ' + plugin));
+}
+
+/* Si la imagen es muy grande, reducirla a 1600px antes de enviarla al
+   puente nativo (mensajes gigantes pueden fallar en el WebView). */
+async function optimizeNativeDataUrl(dataUrl){
+  if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:') || dataUrl.length <= 1200000) return dataUrl;
+  try {
+    const img = await loadImageEl(dataUrl);
+    const sc = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    if (sc >= 1) return dataUrl;
+    const t = document.createElement('canvas');
+    t.width = Math.round(img.naturalWidth * sc); t.height = Math.round(img.naturalHeight * sc);
+    const x = t.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0,0,t.width,t.height);
+    x.drawImage(img, 0, 0, t.width, t.height);
+    return t.toDataURL('image/png');
+  } catch(_){ return dataUrl; }
+}
+
+/* Lienzo del proyecto en tamaño liviano si el PNG es enorme (cuota de localStorage) */
+function projectCanvasDataUrl(){
+  const png = drawCanvas.toDataURL('image/png');
+  if (png.length <= 900000) return png;
+  try {
+    const t = document.createElement('canvas'); t.width = W; t.height = H;
+    t.getContext('2d').drawImage(drawCanvas, 0, 0, W, H);
+    return t.toDataURL('image/jpeg', 0.88);
+  } catch(_){ return png; }
+}
 
 /* ---------- Inicio ---------- */
 setColor(currentColor);
