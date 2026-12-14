@@ -51,8 +51,13 @@ El botón **✨ Ejemplo: pelota que rebota** genera una animación de demostraci
 
 ## 💥 Cómic por viñetas
 
-- Botones de formato: **2, 3, 4 o 6 viñetas** por página.
+- Botones de formato: **1 grande** (splash), **2, 3, 4 o 6 viñetas** por página.
 - **Selector de estilo** 🎌 Manga (blanco y negro, marcos finos, paleta de grises) · 🦸 Superhéroes americano (primarios saturados, marcos gruesos, papel crema) · 🇫🇷 Franco-belga (pastel, línea clara, marcos redondeados) · 🎈 Humor infantil (arcoíris, viñetas torcidas). El estilo cambia la paleta de dibujo al instante, el marco de la tira y el diseño de la página exportada (papel, bordes y tipografía del título). Se recuerda entre visitas. Incluye también **Tira clásica** (periódico blanco y negro, marcos irregulares de grosores variados) y **Webtoon vertical** (viñetas en una sola columna para leer deslizando en el celular; al exportar, una página larga y continua).
+- **Viñetas mejoradas:**
+  - **Formas por viñeta:** rectángulo, redondeada, óvalo o irregular tipo manga (recorte diagonal), con su marco correspondiente al exportar.
+  - **Efectos por viñeta:** líneas de velocidad (de enfoque) o semitono de puntos, con vista previa en la tira y aplicados al exportar.
+  - **Formato 1 grande** (viñeta splash a página casi completa), navegación **◀ Anterior / Siguiente ▶**, **copiar a la siguiente** y **vaciar viñeta**.
+  - El cómic completo (viñetas, formas, efectos, estilo, título y viñeta activa) se **guarda dentro del proyecto activo** de cada perfil y se restaura al reabrirlo, en web, PC y APK.
 - Cada viñeta se dibuja en el lienzo grande (clic en la viñeta para cargarla) y **se guarda sola** al terminar cada trazo; la viñeta activa se marca en naranja y lleva su número.
 - **💬 Bocadillo:** arrastra sobre el lienzo para crear una burbuja de diálogo, escribe el texto y pulsa ✓ — el texto se ajusta solo dentro de la burbuja.
 - Campo de título ("Mi cómic") que aparece encabezando la página.

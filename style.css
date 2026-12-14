@@ -591,6 +591,21 @@
   .proj-actions .abtn{padding:8px 12px; font-size:.82rem;}
   .proj-empty{border:3px dashed #161616; border-radius:10px; padding:22px 14px; text-align:center; color:var(--muted); font-weight:700; line-height:1.55;}
 
+  /* ---------- FORMAS Y EFECTOS DE VIÑETA ---------- */
+  .panel-shape-btn.selected, .panel-fx-btn.selected{background:#ffcf3f;}
+  .panel-fx{position:absolute; inset:0; pointer-events:none; z-index:1;}
+  .panel-num{z-index:3;}
+  .fx-speed{background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(20,20,20,.20) 0deg 2deg, transparent 2deg 7deg);}
+  .fx-halftone{background-image:radial-gradient(rgba(20,20,20,.26) 1.6px, transparent 1.7px); background-size:12px 12px;}
+  .comic-panel.shape-round{border-radius:26px;}
+  .comic-panel.shape-round img{border-radius:22px;}
+  .comic-panel.shape-oval{border-radius:50%;}
+  .comic-panel.shape-oval img{border-radius:50%;}
+  .comic-panel.shape-irregular img{clip-path:polygon(5% 0, 100% 8%, 95% 100%, 0 92%);}
+  .comic-panel.shape-round .panel-fx{border-radius:22px;}
+  .comic-panel.shape-oval .panel-fx{border-radius:50%;}
+  .comic-panel.shape-irregular .panel-fx{clip-path:polygon(5% 0, 100% 8%, 95% 100%, 0 92%);}
+
   /* ---------- RESPONSIVE ---------- */
   @media (max-width:1180px){
     .layout{grid-template-columns:250px minmax(0,1fr);}

@@ -208,6 +208,7 @@
         </div>
         <div id="comicStyleDesc">Superhéroes: colores primarios bien saturados, marcos gruesos y papel crema de periódico.</div>
         <div class="anim-btns">
+          <button class="abtn comic-layout-btn" type="button" data-layout="1">1 grande</button>
           <button class="abtn comic-layout-btn" type="button" data-layout="2">2 viñetas</button>
           <button class="abtn comic-layout-btn" type="button" data-layout="3">3 viñetas</button>
           <button class="abtn comic-layout-btn" type="button" data-layout="4">4 viñetas</button>
@@ -215,6 +216,23 @@
           <input id="comicTitle" type="text" value="Mi cómic" maxlength="60" placeholder="Título del cómic…">
           <button class="abtn" id="btnDemoComic" type="button">✨ Ejemplo de cómic</button>
           <button class="abtn save" id="btnExportComic" type="button">💾 Exportar mi cómic (.png)</button>
+        </div>
+        <div class="anim-btns" id="panelControls" style="margin-top:14px;">
+          <span style="font-weight:800;">Viñeta:</span>
+          <button class="abtn" id="btnPrevPanel" type="button">◀ Anterior</button>
+          <span id="panelPosLabel" style="font-weight:800; color:var(--primary-dark);">Sin viñetas</span>
+          <button class="abtn" id="btnNextPanel" type="button">Siguiente ▶</button>
+          <span style="font-weight:800; margin-left:8px;">Forma:</span>
+          <button class="abtn panel-shape-btn" type="button" data-shape="rect">Rectángulo</button>
+          <button class="abtn panel-shape-btn" type="button" data-shape="round">Redondeada</button>
+          <button class="abtn panel-shape-btn" type="button" data-shape="oval">Óvalo</button>
+          <button class="abtn panel-shape-btn" type="button" data-shape="irregular">Irregular</button>
+          <span style="font-weight:800; margin-left:8px;">Efecto:</span>
+          <button class="abtn panel-fx-btn" type="button" data-fx="none">Ninguno</button>
+          <button class="abtn panel-fx-btn" type="button" data-fx="speed">Velocidad</button>
+          <button class="abtn panel-fx-btn" type="button" data-fx="halftone">Semitono</button>
+          <button class="abtn" id="btnCopyPanel" type="button">⧉ Copiar a la siguiente</button>
+          <button class="abtn danger" id="btnClearPanel" type="button">Vaciar viñeta</button>
         </div>
         <div class="comic-strip" id="comicStrip">
           <div class="comic-strip-empty">💥 Todavía no hay viñetas.<br>Elige arriba cuántas quieres (2, 3, 4 o 6) y a crear tu historia.</div>

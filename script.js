@@ -1201,7 +1201,7 @@ let activePanel = -1;
 let comicLayout = 0;          // 0 = sin cómic todavía
 let comicStyle = 'americano'; // estilo elegido (manga | americano | franco | humor)
 let comicInitialized = false;
-const COMIC_LAYOUTS = { 2:[2,1], 3:[3,1], 4:[2,2], 6:[3,2] }; // [columnas, filas]
+const COMIC_LAYOUTS = { 1:[1,1], 2:[2,1], 3:[3,1], 4:[2,2], 6:[3,2] }; // [columnas, filas]
 const comicStripEl = document.getElementById('comicStrip');
 const comicInfoEl  = document.getElementById('comicInfo');
 
@@ -1223,6 +1223,7 @@ function syncActivePanel(){
   comicPanels[activePanel].src = src;
   const thumb = comicStripEl.querySelector('.comic-panel[data-i="' + activePanel + '"] img');
   if (thumb) thumb.src = src;
+  scheduleComicSave();
 }
 
 /* ---------- Dibujar la tira de viñetas ---------- */
@@ -1233,6 +1234,7 @@ function renderComicStrip(){
   if (!comicPanels.length){
     comicStripEl.innerHTML = '<div class="comic-strip-empty">💥 Todavía no hay viñetas.<br>Elige arriba cuántas quieres (2, 3, 4 o 6) y a crear tu historia.</div>';
     comicInfoEl.textContent = 'Sin viñetas todavía';
+    syncPanelControls();
     return;
   }
   const cols = comicStyle === 'webtoon' ? 1 : (COMIC_LAYOUTS[comicLayout] || [2,2])[0];
@@ -1243,19 +1245,27 @@ function renderComicStrip(){
   comicPanels.forEach((p, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'comic-panel' + (i === activePanel ? ' active' : '');
+    b.className = 'comic-panel' + (i === activePanel ? ' active' : '')
+      + ' shape-' + (p.shape || 'rect') + (p.fx && p.fx !== 'none' ? ' fx-' + p.fx : '');
     b.dataset.i = i;
     b.title = 'Viñeta ' + (i+1) + ' — clic para dibujarla en el lienzo grande';
     const im = document.createElement('img');
     im.src = p.src; im.alt = 'Viñeta ' + (i+1); im.draggable = false;
     const num = document.createElement('span');
     num.className = 'panel-num'; num.textContent = i + 1;
-    b.appendChild(im); b.appendChild(num);
+    b.appendChild(im);
+    if (p.fx && p.fx !== 'none'){
+      const ov = document.createElement('div');
+      ov.className = 'panel-fx fx-' + p.fx;
+      b.appendChild(ov);
+    }
+    b.appendChild(num);
     b.addEventListener('click', () => loadPanel(i));
     comicStripEl.appendChild(b);
   });
   comicInfoEl.textContent = 'Viñetas: ' + comicPanels.length +
     (activePanel >= 0 ? ' · Dibujando la #' + (activePanel+1) + ' en el lienzo de arriba' : '');
+  syncPanelControls();
 }
 
 /* ---------- Cargar una viñeta en el lienzo grande ---------- */
@@ -1285,6 +1295,7 @@ function setComicLayout(n){
   if (comicPanels.length > n) comicPanels.length = n;
   if (activePanel >= n) activePanel = n - 1;
   renderComicStrip();
+  scheduleComicSave();
   toast('💥 Cómic de ' + n + ' viñetas listo. Pulsa una viñeta y dibújala arriba.');
 }
 document.querySelectorAll('.comic-layout-btn').forEach(b =>
@@ -1443,7 +1454,7 @@ document.getElementById('btnExportComic').addEventListener('click', async () => 
   const [cols, rows] = COMIC_STYLES[comicStyle].cols
     ? [1, Math.max(1, comicPanels.length)]
     : (COMIC_LAYOUTS[comicLayout] || [2,2]);
-  const tileW = 600, tileH = 400, gap = COMIC_STYLES[comicStyle].gap, margin = 48;
+  const tileW = comicLayout === 1 ? 1100 : 600, tileH = comicLayout === 1 ? 740 : 400, gap = COMIC_STYLES[comicStyle].gap, margin = 48;
   const title = document.getElementById('comicTitle').value.trim();
   const titleH = title ? 120 : 0;
   const page = document.createElement('canvas');
@@ -1473,18 +1484,22 @@ document.getElementById('btnExportComic').addEventListener('click', async () => 
     const src = comicPanels[i] ? comicPanels[i].src : getBlankSrc();
     const img = await loadImageEl(src);
     const tx = margin + col*(tileW+gap), ty = margin + titleH + row*(tileH+gap);
-    x.save();
-    if (cfg.tilt){
-      x.translate(tx + tileW/2, ty + tileH/2);
-      x.rotate((i % 2 ? 1 : -1) * 0.012);
-      x.drawImage(img, -tileW/2, -tileH/2, tileW, tileH);
-    } else {
-      x.drawImage(img, tx, ty, tileW, tileH);
-    }
-    x.restore();
+    const shape = (comicPanels[i] && comicPanels[i].shape) || 'rect';
+    const fxv = (comicPanels[i] && comicPanels[i].fx) || 'none';
     const bwI = cfg.irregular ? Math.max(3, cfg.border + [0,5,-2,3,1,-3][i % 6]) : cfg.border;
+    x.save();
+    x.translate(tx + tileW/2, ty + tileH/2);
+    if (cfg.tilt) x.rotate((i % 2 ? 1 : -1) * 0.012);
+    panelShapePath(x, -tileW/2, -tileH/2, tileW, tileH, shape);
+    x.clip();
+    x.drawImage(img, -tileW/2, -tileH/2, tileW, tileH);
+    if (fxv === 'speed') drawSpeedLines(x, tileW, tileH, i);
+    else if (fxv === 'halftone') drawHalftone(x, tileW, tileH);
+    x.restore();
+    // Borde con la misma forma (derecho, sin la inclinación del estilo humor)
     x.strokeStyle = cfg.ink; x.lineWidth = bwI;
-    x.strokeRect(tx + bwI/2, ty + bwI/2, tileW - bwI, tileH - bwI);
+    panelShapePath(x, tx, ty, tileW, tileH, shape);
+    x.stroke();
   }
   const slug = (title || 'mi-comic').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'mi-comic';
   downloadAsset(page.toDataURL('image/png'), slug + '.png');
@@ -1549,6 +1564,7 @@ function setComicStyle(style, quiet){
   document.body.dataset.comicStyle = style;
   renderComicStrip();
   try { localStorage.setItem('dibujoFacilComicStyle', style); } catch(_){}
+  scheduleComicSave();
   if (!quiet) toast('💥 Estilo ' + cfg.name + ': paleta de colores y marcos de viñetas actualizados.');
 }
 document.querySelectorAll('.comic-style-btn').forEach(b =>
@@ -2327,7 +2343,8 @@ function openProject(id){
   saveCurrentProject(true);
   prof.activeProjectId = id;
   persistProfiles();
-  if (pr.canvas) loadCanvasDataUrl(pr.canvas);
+  if (pr.comic) applyComicState(pr.comic);
+  else if (pr.canvas) loadCanvasDataUrl(pr.canvas);
   else { pushHistory(); clearWhite(dctx); scheduleAutosave(); }
   updateProjectsButton(); renderProjectList();
   projectsModalEl.hidden = true;
@@ -2482,6 +2499,164 @@ document.getElementById('btnNewProfile').addEventListener('click', () => {
 loadProfilesStore();
 completedLessons = new Set(currentProfileData().completed || []);
 updateProjectsButton();
+
+/* ============================================================
+   VIÑETAS MEJORADAS 💥: formas (rectángulo, redondeada, óvalo,
+   irregular), efectos (velocidad/semitono), navegación,
+   copiar/vaciar, y el cómic completo guardado en el proyecto.
+   ============================================================ */
+function panelShapePath(x, px, py, w, h, shape){
+  x.beginPath();
+  if (shape === 'round'){
+    if (x.roundRect) x.roundRect(px, py, w, h, 36); else x.rect(px, py, w, h);
+  } else if (shape === 'oval'){
+    x.ellipse(px + w/2, py + h/2, w/2, h/2, 0, 0, Math.PI * 2);
+  } else if (shape === 'irregular'){
+    const pts = [[0.05,0],[1,0.08],[0.95,1],[0,0.92]];
+    pts.forEach((p, i) => i ? x.lineTo(px + p[0]*w, py + p[1]*h) : x.moveTo(px + p[0]*w, py + p[1]*h));
+    x.closePath();
+  } else {
+    x.rect(px, py, w, h);
+  }
+}
+function drawSpeedLines(x, w, h, seedIdx){
+  let s = 987654321 + seedIdx * 9973;
+  const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  x.save();
+  x.strokeStyle = 'rgba(20,20,20,0.22)';
+  x.lineWidth = 3;
+  const len = Math.max(w, h) * 0.72;
+  for (let a = 0; a < Math.PI * 2; a += 0.105){
+    if (rnd() < 0.22) continue;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    x.beginPath();
+    x.moveTo(ca * len * 0.16, sa * len * 0.16);
+    x.lineTo(ca * len, sa * len);
+    x.stroke();
+  }
+  x.restore();
+}
+function drawHalftone(x, w, h){
+  x.save();
+  x.fillStyle = 'rgba(20,20,20,0.20)';
+  const step = 17;
+  for (let yy = -h/2 + step/2; yy < h/2; yy += step){
+    for (let xx = -w/2 + step/2; xx < w/2; xx += step){
+      x.beginPath(); x.arc(xx, yy, 3.2, 0, Math.PI * 2); x.fill();
+    }
+  }
+  x.restore();
+}
+
+function activePanelObj(){ return comicPanels[activePanel] || null; }
+function syncPanelControls(){
+  const p = activePanelObj();
+  document.querySelectorAll('.panel-shape-btn').forEach(b =>
+    b.classList.toggle('selected', !!p && b.dataset.shape === (p.shape || 'rect')));
+  document.querySelectorAll('.panel-fx-btn').forEach(b =>
+    b.classList.toggle('selected', !!p && b.dataset.fx === (p.fx || 'none')));
+  const lbl = document.getElementById('panelPosLabel');
+  if (lbl) lbl.textContent = comicPanels.length ? ('Viñeta ' + (activePanel + 1) + ' de ' + comicPanels.length) : 'Sin viñetas';
+  const bp = document.getElementById('btnPrevPanel'), bn = document.getElementById('btnNextPanel');
+  if (bp) bp.disabled = activePanel <= 0;
+  if (bn) bn.disabled = activePanel < 0 || activePanel >= comicPanels.length - 1;
+}
+document.querySelectorAll('.panel-shape-btn').forEach(b => b.addEventListener('click', () => {
+  const p = activePanelObj();
+  if (!p){ toast('💥 Primero elige cuántas viñetas quieres (2, 3, 4, 6…).'); return; }
+  p.shape = b.dataset.shape;
+  renderComicStrip(); scheduleComicSave();
+}));
+document.querySelectorAll('.panel-fx-btn').forEach(b => b.addEventListener('click', () => {
+  const p = activePanelObj();
+  if (!p){ toast('💥 Primero elige cuántas viñetas quieres (2, 3, 4, 6…).'); return; }
+  p.fx = b.dataset.fx;
+  renderComicStrip(); scheduleComicSave();
+}));
+document.getElementById('btnPrevPanel').addEventListener('click', () => { if (activePanel > 0) loadPanel(activePanel - 1); });
+document.getElementById('btnNextPanel').addEventListener('click', () => { if (activePanel < comicPanels.length - 1) loadPanel(activePanel + 1); });
+document.getElementById('btnCopyPanel').addEventListener('click', () => {
+  const srcP = activePanelObj();
+  if (!srcP){ toast('💥 Primero elige cuántas viñetas quieres.'); return; }
+  if (activePanel >= comicPanels.length - 1){ toast('💥 Esta es la última viñeta: no hay siguiente.'); return; }
+  const copy = makeFrame(srcP.src);
+  copy.shape = srcP.shape || 'rect'; copy.fx = srcP.fx || 'none';
+  comicPanels[activePanel + 1] = copy;
+  renderComicStrip(); scheduleComicSave();
+  toast('⧉ Viñeta copiada a la siguiente.');
+});
+document.getElementById('btnClearPanel').addEventListener('click', () => {
+  const p = activePanelObj();
+  if (!p){ toast('💥 Primero elige cuántas viñetas quieres.'); return; }
+  if (!confirm('¿Vaciar esta viñeta? Se borra su dibujo (puedes deshacer el lienzo con ↩️).')) return;
+  p.src = getBlankSrc();
+  renderComicStrip();
+  loadPanel(activePanel, true);
+  scheduleComicSave();
+  toast('🗑️ Viñeta vaciada.');
+});
+document.getElementById('comicTitle').addEventListener('input', scheduleComicSave);
+
+/* Guardar el cómic completo (viñetas en JPEG liviano + forma/efecto de cada una)
+   dentro del proyecto activo, para seguirlo después en cualquier formato. */
+let comicSaveToken = 0;
+function downsizedJpegAsync(dataUrl){
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const t = document.createElement('canvas'); t.width = W; t.height = H;
+        const x = t.getContext('2d');
+        x.fillStyle = '#ffffff'; x.fillRect(0,0,W,H);
+        x.drawImage(img, 0, 0, W, H);
+        res(t.toDataURL('image/jpeg', 0.82));
+      } catch(_){ res(dataUrl); }
+    };
+    img.onerror = () => res(dataUrl);
+    img.src = dataUrl;
+  });
+}
+function scheduleComicSave(){
+  if (!comicInitialized || !profilesStore) return;
+  const token = ++comicSaveToken;
+  setTimeout(async () => {
+    const prof = currentProfileData(); if (!prof) return;
+    const pr = prof.projects.find(p => p.id === prof.activeProjectId); if (!pr) return;
+    const panels = [];
+    for (const p of comicPanels){
+      panels.push({ src: await downsizedJpegAsync(p.src), shape: p.shape || 'rect', fx: p.fx || 'none' });
+    }
+    if (token !== comicSaveToken) return; // hay un guardado más nuevo en camino
+    pr.comic = {
+      layout: comicLayout, style: comicStyle,
+      title: document.getElementById('comicTitle').value,
+      active: activePanel, panels
+    };
+    if (!persistProfiles()){ pr.canvas = null; persistProfiles(); }
+  }, 700);
+}
+
+/* Restaurar un cómic guardado (proyecto abierto o arranque de la app) */
+function applyComicState(state){
+  if (!state || !Array.isArray(state.panels) || !state.panels.length) return;
+  comicLayout = state.layout || comicPanels.length || 4;
+  comicInitialized = true;
+  comicPanels = state.panels.map(p => {
+    const f = makeFrame(p.src);
+    f.shape = p.shape || 'rect'; f.fx = p.fx || 'none';
+    return f;
+  });
+  activePanel = Math.min(Math.max(0, state.active || 0), comicPanels.length - 1);
+  if (state.title) document.getElementById('comicTitle').value = state.title;
+  if (state.style && COMIC_STYLES[state.style]) setComicStyle(state.style, true);
+  renderComicStrip();
+  if (comicPanels[activePanel]) loadPanel(activePanel, true);
+  syncPanelControls();
+}
+
+/* Al arrancar: si el proyecto activo tenía cómic guardado, restaurarlo */
+const _startupProject = activeProject();
+if (_startupProject && _startupProject.comic) applyComicState(_startupProject.comic);
 
 /* ---------- Inicio ---------- */
 setColor(currentColor);
