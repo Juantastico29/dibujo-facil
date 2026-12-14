@@ -395,11 +395,16 @@ function scheduleAutosave(){
   clearTimeout(autosaveTimer);
   autosaveTimer = setTimeout(() => {
     try { localStorage.setItem('dibujoFacilLienzo', drawCanvas.toDataURL('image/png')); } catch(_){}
+    saveCurrentProject(true); // también dentro del proyecto activo de tu perfil
   }, 500);
 }
 function restoreAutosavedDrawing(){
   let saved = null;
-  try { saved = localStorage.getItem('dibujoFacilLienzo'); } catch(_){}
+  try {
+    const prof = currentProfileData();
+    const pr = prof && prof.projects.find(p => p.id === prof.activeProjectId);
+    saved = (pr && pr.canvas) ? pr.canvas : localStorage.getItem('dibujoFacilLienzo');
+  } catch(_){}
   if (!saved) return;
   const img = new Image();
   img.onload = () => {
@@ -759,7 +764,7 @@ document.getElementById('btnExitTut').addEventListener('click', () => exitTutori
 /* ---------- Celebración ---------- */
 const celebrateModal = document.getElementById('celebrateModal');
 function finishLesson(){
-  if (currentLesson) completedLessons.add(currentLesson.id);
+  if (currentLesson){ completedLessons.add(currentLesson.id); saveProfileProgress(); }
   document.getElementById('celebrateTitle').textContent =
     '🎉 ¡Felicidades! ¡Dibujaste ' + (currentLesson ? currentLesson.title.toLowerCase() : 'tu dibujo') + '!';
   celebrateModal.hidden = false;
@@ -2172,6 +2177,259 @@ window.addEventListener('keydown', e => {
   else if (e.key === '0'){ e.preventDefault(); zoomIdx = 2; applyZoom(); }
 });
 applyZoom();
+
+/* ============================================================
+   PROYECTOS POR PERSONA 📁 (funciona igual en web, PC y APK:
+   todo vive en el localStorage del dispositivo, sin cuentas)
+   - Perfiles: cada persona con sus proyectos y sus lecciones
+     completadas guardadas por separado.
+   - Proyectos: lienzos con nombre; se crean, se abren, se
+     renombran y se borran. El activo se autoguardada al dibujar.
+   ============================================================ */
+const PROJECTS_KEY = 'dibujoFacilProyectosV1';
+let profilesStore = null;
+let currentProfile = 'Mi perfil';
+const projectsModalEl = document.getElementById('projectsModal');
+const btnProjectsEl = document.getElementById('btnProjects');
+
+function defaultProfileData(){ return { completed: [], projects: [], activeProjectId: null }; }
+function projUid(){ return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function currentProfileData(){
+  if (!profilesStore) return null;
+  if (!profilesStore.profiles[currentProfile]) profilesStore.profiles[currentProfile] = defaultProfileData();
+  return profilesStore.profiles[currentProfile];
+}
+function persistProfiles(){
+  try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(profilesStore)); return true; }
+  catch(_){ return false; }
+}
+function saveProfileProgress(){
+  const prof = currentProfileData();
+  if (!prof) return;
+  prof.completed = [...completedLessons];
+  persistProfiles();
+}
+function activeProject(){
+  const prof = currentProfileData();
+  return prof ? prof.projects.find(p => p.id === prof.activeProjectId) || null : null;
+}
+
+function loadProfilesStore(){
+  try { profilesStore = JSON.parse(localStorage.getItem(PROJECTS_KEY) || 'null'); } catch(_){ profilesStore = null; }
+  if (!profilesStore || typeof profilesStore !== 'object' || !profilesStore.profiles){
+    profilesStore = { currentProfile: 'Mi perfil', profiles: { 'Mi perfil': defaultProfileData() } };
+    try {
+      const old = localStorage.getItem('dibujoFacilLienzo');
+      if (old){
+        const prof = profilesStore.profiles['Mi perfil'];
+        const pr = { id: projUid(), name: 'Mi dibujo', updated: Date.now(), canvas: old };
+        prof.projects.push(pr); prof.activeProjectId = pr.id;
+      }
+    } catch(_){}
+    persistProfiles();
+  }
+  currentProfile = profilesStore.profiles[profilesStore.currentProfile] ? profilesStore.currentProfile : 'Mi perfil';
+  if (!profilesStore.profiles[currentProfile]) profilesStore.profiles[currentProfile] = defaultProfileData();
+}
+
+function saveCurrentProject(silent){
+  const prof = currentProfileData();
+  if (!prof) return;
+  let pr = activeProject();
+  if (!pr){
+    pr = { id: projUid(), name: 'Mi dibujo', updated: Date.now(), canvas: null };
+    prof.projects.unshift(pr); prof.activeProjectId = pr.id;
+  }
+  pr.canvas = drawCanvas.toDataURL('image/png');
+  pr.updated = Date.now();
+  if (!persistProfiles()){
+    // Cuota llena: reintentar con JPEG liviano a tamaño lógico
+    try {
+      const t = document.createElement('canvas'); t.width = W; t.height = H;
+      t.getContext('2d').drawImage(drawCanvas, 0, 0, W, H);
+      pr.canvas = t.toDataURL('image/jpeg', 0.85);
+      if (!persistProfiles()){ toast('⚠️ Espacio lleno: borra algún proyecto viejo desde 📁 Proyectos.'); return; }
+    } catch(_){ return; }
+  }
+  updateProjectsButton();
+  if (!silent) toast('💾 Proyecto «' + pr.name + '» guardado');
+}
+
+function loadCanvasDataUrl(dataUrl){
+  const img = new Image();
+  img.onload = () => {
+    pushHistory();
+    dctx.save(); dctx.setTransform(1,0,0,1,0,0);
+    dctx.clearRect(0,0,drawCanvas.width, drawCanvas.height);
+    dctx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+    dctx.restore();
+    scheduleAutosave();
+  };
+  img.src = dataUrl;
+}
+
+function openProject(id){
+  const prof = currentProfileData();
+  const pr = prof.projects.find(p => p.id === id);
+  if (!pr) return;
+  saveCurrentProject(true);
+  prof.activeProjectId = id;
+  persistProfiles();
+  if (pr.canvas) loadCanvasDataUrl(pr.canvas);
+  else { pushHistory(); clearWhite(dctx); scheduleAutosave(); }
+  updateProjectsButton(); renderProjectList();
+  projectsModalEl.hidden = true;
+  toast('📂 Proyecto: «' + pr.name + '». ¡A seguir dibujando!');
+}
+
+function createProject(name){
+  saveCurrentProject(true);
+  const prof = currentProfileData();
+  const clean = (name || '').trim();
+  const pr = {
+    id: projUid(),
+    name: clean || ('Proyecto ' + (prof.projects.length + 1)),
+    updated: Date.now(),
+    canvas: null
+  };
+  prof.projects.unshift(pr); prof.activeProjectId = pr.id;
+  pushHistory(); clearWhite(dctx);
+  persistProfiles(); updateProjectsButton(); renderProjectList(); scheduleAutosave();
+  toast('📁 Proyecto nuevo: «' + pr.name + '». ¡A dibujar!');
+}
+
+function switchProfile(name){
+  if (!profilesStore.profiles[name] || name === currentProfile) return;
+  saveCurrentProject(true);
+  saveProfileProgress();
+  profilesStore.currentProfile = name;
+  currentProfile = name;
+  persistProfiles();
+  completedLessons = new Set(currentProfileData().completed || []);
+  renderLessons();
+  const pr = activeProject();
+  if (pr && pr.canvas) loadCanvasDataUrl(pr.canvas);
+  else { pushHistory(); clearWhite(dctx); }
+  updateProjectsButton(); renderProjectList();
+  toast('👤 Perfil: «' + name + '» — sus proyectos y lecciones, como los dejaste.');
+}
+
+function updateProjectsButton(){
+  const pr = activeProject();
+  let label = pr ? pr.name : 'Proyectos';
+  if (label.length > 18) label = label.slice(0, 17) + '…';
+  btnProjectsEl.textContent = '📁 ' + label;
+}
+
+function renderProjectList(){
+  const listEl = document.getElementById('projectList');
+  const nameEl = document.getElementById('projProfileName');
+  const selectEl = document.getElementById('profileSelect');
+  nameEl.textContent = currentProfile;
+  selectEl.innerHTML = '';
+  Object.keys(profilesStore.profiles).forEach(n => {
+    const o = document.createElement('option');
+    o.value = n; o.textContent = n; o.selected = n === currentProfile;
+    selectEl.appendChild(o);
+  });
+  const prof = currentProfileData();
+  const sorted = [...prof.projects].sort((a, b) => b.updated - a.updated);
+  listEl.innerHTML = '';
+  if (!sorted.length){
+    listEl.innerHTML = '<div class="proj-empty">📁 Todavía no tienes proyectos en este perfil.<br>Crea el primero con el botón de arriba. 👆</div>';
+    return;
+  }
+  sorted.forEach(pr => {
+    const item = document.createElement('div');
+    item.className = 'proj-item' + (pr.id === prof.activeProjectId ? ' active' : '');
+    const im = document.createElement('img');
+    im.className = 'proj-thumb';
+    im.alt = 'Miniatura de ' + pr.name;
+    im.src = pr.canvas || blankThumbDataUrl();
+    const info = document.createElement('div');
+    info.className = 'proj-info';
+    const nm = document.createElement('div');
+    nm.className = 'proj-name';
+    nm.textContent = pr.name + (pr.id === prof.activeProjectId ? ' · actual' : '');
+    const dt = document.createElement('div');
+    dt.className = 'proj-date';
+    dt.textContent = new Date(pr.updated).toLocaleString('es-ES', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+    info.appendChild(nm); info.appendChild(dt);
+    const acts = document.createElement('div');
+    acts.className = 'proj-actions';
+    if (pr.id !== prof.activeProjectId){
+      const bOpen = document.createElement('button');
+      bOpen.type = 'button'; bOpen.className = 'abtn'; bOpen.textContent = 'Abrir';
+      bOpen.addEventListener('click', () => openProject(pr.id));
+      acts.appendChild(bOpen);
+    }
+    const bRen = document.createElement('button');
+    bRen.type = 'button'; bRen.className = 'abtn'; bRen.textContent = 'Renombrar';
+    bRen.addEventListener('click', () => {
+      const nuevo = prompt('Nuevo nombre para el proyecto:', pr.name);
+      if (nuevo && nuevo.trim()){
+        pr.name = nuevo.trim(); pr.updated = Date.now();
+        persistProfiles(); updateProjectsButton(); renderProjectList();
+      }
+    });
+    const bDel = document.createElement('button');
+    bDel.type = 'button'; bDel.className = 'abtn danger'; bDel.textContent = 'Borrar';
+    bDel.addEventListener('click', () => {
+      if (!confirm('¿Borrar el proyecto «' + pr.name + '»? No se puede recuperar.')) return;
+      const wasActive = pr.id === prof.activeProjectId;
+      prof.projects = prof.projects.filter(p => p.id !== pr.id);
+      if (wasActive){
+        prof.activeProjectId = prof.projects[0] ? prof.projects[0].id : null;
+        const nxt = activeProject();
+        if (nxt && nxt.canvas) loadCanvasDataUrl(nxt.canvas);
+        else { pushHistory(); clearWhite(dctx); }
+      }
+      persistProfiles(); updateProjectsButton(); renderProjectList();
+      toast('🗑️ Proyecto borrado.');
+    });
+    acts.appendChild(bRen); acts.appendChild(bDel);
+    item.appendChild(im); item.appendChild(info); item.appendChild(acts);
+    listEl.appendChild(item);
+  });
+}
+let _blankThumb = null;
+function blankThumbDataUrl(){
+  if (_blankThumb) return _blankThumb;
+  const t = document.createElement('canvas'); t.width = 450; t.height = 300;
+  const x = t.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0,0,450,300);
+  x.fillStyle = '#b6bcc7'; x.font = '800 44px system-ui, sans-serif';
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('✏️', 225, 150);
+  _blankThumb = t.toDataURL('image/png');
+  return _blankThumb;
+}
+
+btnProjectsEl.addEventListener('click', () => { renderProjectList(); projectsModalEl.hidden = false; });
+document.getElementById('btnCloseProjects').addEventListener('click', () => { projectsModalEl.hidden = true; });
+projectsModalEl.addEventListener('click', e => { if (e.target === projectsModalEl) projectsModalEl.hidden = true; });
+document.getElementById('btnNewProject').addEventListener('click', () => {
+  const inp = document.getElementById('newProjectName');
+  createProject(inp.value);
+  inp.value = '';
+});
+document.getElementById('newProjectName').addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ e.preventDefault(); document.getElementById('btnNewProject').click(); }
+});
+document.getElementById('profileSelect').addEventListener('change', e => switchProfile(e.target.value));
+document.getElementById('btnNewProfile').addEventListener('click', () => {
+  const nombre = (prompt('Nombre del nuevo perfil (para otra persona):') || '').trim();
+  if (!nombre) return;
+  if (profilesStore.profiles[nombre]){ toast('👤 Ya existe un perfil con ese nombre.'); return; }
+  profilesStore.profiles[nombre] = defaultProfileData();
+  persistProfiles();
+  switchProfile(nombre);
+});
+
+/* Cargar tienda de perfiles/proyectos y aplicar el progreso de esta persona */
+loadProfilesStore();
+completedLessons = new Set(currentProfileData().completed || []);
+updateProjectsButton();
 
 /* ---------- Inicio ---------- */
 setColor(currentColor);

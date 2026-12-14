@@ -106,6 +106,14 @@ Todo el procesamiento de imagen ocurre localmente en el navegador (canvas + píx
 - Las guías de cada paso se definen con formas normalizadas (0–1); agregar una lección nueva es solo añadir un objeto al arreglo `LESSONS` en el script.
 - Responsive: en móvil las lecciones se muestran en carrusel horizontal y el panel del tutorial debajo del lienzo.
 
+## 📁 Proyectos por persona
+
+Botón **📁 Proyectos** en la cabecera (funciona igual en web, PC y APK, todo en el `localStorage` del dispositivo, sin cuentas ni servidor):
+
+- **👤 Perfiles:** crea un perfil por persona (＋ Nuevo perfil, o cámbialos con la lista). Cada perfil guarda **sus lecciones completadas** y **sus proyectos** por separado.
+- **📂 Proyectos:** ＋ Nuevo proyecto (lienzo en blanco con nombre), abrir uno existente, renombrarlo o borrarlo. Cada proyecto guarda una miniatura y la fecha.
+- El proyecto activo se **autoguardada solo al dibujar** y se restaura al reabrir la app; cambiar de perfil/proyecto guarda primero lo que tenías en curso. Si el espacio se llena, la app degrada el guardado a JPEG liviano y avisa.
+
 ## 🚀 Publicar y compilar
 
 El repositorio Git ya está inicializado y confirmado localmente (rama `main`). Para publicar en GitHub y Netlify solo falta tu cuenta (inicio de sesión interactivo):

@@ -18,6 +18,7 @@
     <button class="hbtn mode-tab" type="button" data-mode="draw">Dibujar</button>
     <button class="hbtn mode-tab" type="button" data-mode="anim">Animar</button>
     <button class="hbtn mode-tab" type="button" data-mode="comic">Cómic</button>
+    <button class="hbtn" id="btnProjects" type="button">📁 Proyectos</button>
     <button class="hbtn" id="btnHelp" type="button" aria-label="Ayuda">Ayuda</button>
     <button class="hbtn primary" id="btnSaveTop" type="button">Guardar</button>
   </nav>
@@ -345,6 +346,27 @@
       <button class="abtn save" id="btnScanApply" type="button">✓ Usar en el lienzo</button>
     </div>
     <p class="welcome-foot">💡 Consejo: foto de frente, con buena luz y sin sombras. También puedes <b>arrastrar una imagen</b> sobre el lienzo o <b>pegarla</b> con Ctrl+V.</p>
+  </div>
+</div>
+
+<!-- ===== PROYECTOS POR PERSONA ===== -->
+<div class="modal-overlay" id="projectsModal" hidden>
+  <div class="modal modal-wide">
+    <h2>Mis proyectos</h2>
+    <p>Guarda tu trabajo <b>por persona</b>: cada perfil tiene sus proyectos y sus lecciones completadas. Todo queda en este equipo (navegador, PC y APK).</p>
+    <div class="proj-profile-row">
+      <span style="font-weight:800;">👤 Perfil:</span>
+      <strong id="projProfileName">Mi perfil</strong>
+      <select id="profileSelect" aria-label="Cambiar de perfil"></select>
+      <button class="abtn" id="btnNewProfile" type="button" style="padding:8px 14px;">＋ Nuevo perfil</button>
+    </div>
+    <div class="proj-new">
+      <input id="newProjectName" type="text" placeholder="Nombre del proyecto nuevo…" maxlength="60">
+      <button class="abtn save" id="btnNewProject" type="button">＋ Nuevo proyecto</button>
+    </div>
+    <div class="project-list" id="projectList"></div>
+    <button class="abtn" id="btnCloseProjects" type="button" style="width:100%; margin-top:14px;">✕ Cerrar</button>
+    <p class="welcome-foot">💡 El proyecto actual se guarda solo al dibujar. Abrir otro proyecto no borra el anterior: queda guardado para seguir después.</p>
   </div>
 </div>
 
