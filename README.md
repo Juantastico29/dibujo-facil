@@ -51,7 +51,7 @@ El botón **✨ Ejemplo: pelota que rebota** genera una animación de demostraci
 
 ## 💥 Cómic por viñetas
 
-- Botones de formato: **1 grande** (splash), **2, 3, 4 o 6 viñetas** por página.
+- **Plantillas de página real:** Clásico 2×2 · **Manga irregular** (grande arriba + reacciones + fila final) · Doble impacto · Tira horizontal · Splash. La tira se ve como una página vertical con las viñetas en su sitio y espacios entre ellas; al exportar se genera la página completa (1240×1680) con el arte **recortado por el marco** de cada viñeta (cover), como en un cómic impreso. Webtoon conserva su columna continua.
 - **Selector de estilo** 🎌 Manga (blanco y negro, marcos finos, paleta de grises) · 🦸 Superhéroes americano (primarios saturados, marcos gruesos, papel crema) · 🇫🇷 Franco-belga (pastel, línea clara, marcos redondeados) · 🎈 Humor infantil (arcoíris, viñetas torcidas). El estilo cambia la paleta de dibujo al instante, el marco de la tira y el diseño de la página exportada (papel, bordes y tipografía del título). Se recuerda entre visitas. Incluye también **Tira clásica** (periódico blanco y negro, marcos irregulares de grosores variados) y **Webtoon vertical** (viñetas en una sola columna para leer deslizando en el celular; al exportar, una página larga y continua).
 - **Viñetas mejoradas:**
   - **Formas por viñeta:** rectángulo, redondeada, óvalo o irregular tipo manga (recorte diagonal), con su marco correspondiente al exportar.

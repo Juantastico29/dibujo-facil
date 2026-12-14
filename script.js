@@ -1198,10 +1198,28 @@ renderTimeline();
    ============================================================ */
 let comicPanels = [];         // [{src, img}]
 let activePanel = -1;
-let comicLayout = 0;          // 0 = sin cómic todavía
+let comicLayout = 0;          // nº de viñetas (deriva de la plantilla)
+let comicTemplate = 'clasico'; // plantilla de página elegida
 let comicStyle = 'americano'; // estilo elegido (manga | americano | franco | humor)
 let comicInitialized = false;
-const COMIC_LAYOUTS = { 1:[1,1], 2:[2,1], 3:[3,1], 4:[2,2], 6:[3,2] }; // [columnas, filas]
+const COMIC_LAYOUTS = { 1:[1,1], 2:[2,1], 3:[3,1], 4:[2,2], 6:[3,2] }; // [columnas, filas] (respaldo webtoon)
+/* Plantillas de página real: rects [x, y, w, h] en fracciones de la página */
+const PAGE_LAYOUTS = {
+  clasico: { name: 'Clásico 2×2', rects: [
+    [.045,.055,.435,.415],[.52,.055,.435,.415],
+    [.045,.515,.435,.415],[.52,.515,.435,.415] ] },
+  manga: { name: 'Manga irregular', rects: [
+    [.04,.045,.92,.33],
+    [.04,.415,.44,.255],[.52,.415,.44,.255],
+    [.04,.71,.28,.245],[.36,.71,.28,.245],[.68,.71,.28,.245] ] },
+  doble: { name: 'Doble impacto', rects: [
+    [.04,.045,.92,.52],
+    [.04,.605,.44,.35],[.52,.605,.44,.35] ] },
+  tira: { name: 'Tira horizontal', rects: [
+    [.04,.22,.29,.5],[.355,.22,.29,.5],[.67,.22,.29,.5] ] },
+  splash: { name: 'Splash', rects: [
+    [.035,.035,.93,.93] ] }
+};
 const comicStripEl = document.getElementById('comicStrip');
 const comicInfoEl  = document.getElementById('comicInfo');
 
@@ -1229,19 +1247,29 @@ function syncActivePanel(){
 /* ---------- Dibujar la tira de viñetas ---------- */
 function renderComicStrip(){
   comicStripEl.innerHTML = '';
-  document.querySelectorAll('.comic-layout-btn').forEach(b =>
-    b.classList.toggle('selected', +b.dataset.layout === comicLayout));
+  document.querySelectorAll('.comic-template-btn').forEach(b =>
+    b.classList.toggle('selected', b.dataset.template === comicTemplate));
   if (!comicPanels.length){
-    comicStripEl.innerHTML = '<div class="comic-strip-empty">💥 Todavía no hay viñetas.<br>Elige arriba cuántas quieres (2, 3, 4 o 6) y a crear tu historia.</div>';
+    comicStripEl.className = 'comic-strip';
+    comicStripEl.style.cssText = '';
+    comicStripEl.innerHTML = '<div class="comic-strip-empty">💥 Todavía no hay viñetas.<br>Elige arriba el diseño de la página y a crear tu historia.</div>';
     comicInfoEl.textContent = 'Sin viñetas todavía';
     syncPanelControls();
     return;
   }
-  const cols = comicStyle === 'webtoon' ? 1 : (COMIC_LAYOUTS[comicLayout] || [2,2])[0];
-  comicStripEl.className = 'comic-strip style-' + comicStyle;
-  comicStripEl.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0,1fr))';
-  comicStripEl.style.maxWidth = comicStyle === 'webtoon' ? '540px' : '';
-  comicStripEl.style.marginLeft = comicStripEl.style.marginRight = comicStyle === 'webtoon' ? 'auto' : '';
+  const isWebtoon = comicStyle === 'webtoon';
+  const rects = (PAGE_LAYOUTS[comicTemplate] || PAGE_LAYOUTS.clasico).rects;
+  comicStripEl.className = (isWebtoon ? 'comic-strip' : 'comic-page') + ' style-' + comicStyle;
+  comicStripEl.style.background = COMIC_STYLES[comicStyle].paper;
+  if (isWebtoon){
+    comicStripEl.style.gridTemplateColumns = '1fr';
+    comicStripEl.style.maxWidth = '540px';
+    comicStripEl.style.marginLeft = comicStripEl.style.marginRight = 'auto';
+  } else {
+    comicStripEl.style.gridTemplateColumns = '';
+    comicStripEl.style.maxWidth = '';
+    comicStripEl.style.marginLeft = comicStripEl.style.marginRight = '';
+  }
   comicPanels.forEach((p, i) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -1249,6 +1277,13 @@ function renderComicStrip(){
       + ' shape-' + (p.shape || 'rect') + (p.fx && p.fx !== 'none' ? ' fx-' + p.fx : '');
     b.dataset.i = i;
     b.title = 'Viñeta ' + (i+1) + ' — clic para dibujarla en el lienzo grande';
+    if (!isWebtoon && rects[i]){
+      const rc = rects[i];
+      b.style.left = (rc[0] * 100) + '%';
+      b.style.top = (rc[1] * 100) + '%';
+      b.style.width = (rc[2] * 100) + '%';
+      b.style.height = (rc[3] * 100) + '%';
+    }
     const im = document.createElement('img');
     im.src = p.src; im.alt = 'Viñeta ' + (i+1); im.draggable = false;
     const num = document.createElement('span');
@@ -1264,6 +1299,7 @@ function renderComicStrip(){
     comicStripEl.appendChild(b);
   });
   comicInfoEl.textContent = 'Viñetas: ' + comicPanels.length +
+    ' · Página: ' + (PAGE_LAYOUTS[comicTemplate] ? PAGE_LAYOUTS[comicTemplate].name : '') +
     (activePanel >= 0 ? ' · Dibujando la #' + (activePanel+1) + ' en el lienzo de arriba' : '');
   syncPanelControls();
 }
@@ -1283,8 +1319,11 @@ async function loadPanel(i, skipSync){
   toast('💥 Viñeta #' + (i+1) + ': dibújala en el lienzo grande. Se guarda sola al terminar cada trazo.');
 }
 
-/* ---------- Elegir formato (2, 3, 4 o 6 viñetas) ---------- */
-function setComicLayout(n){
+/* ---------- Elegir diseño de página (plantilla de viñetas) ---------- */
+function setComicTemplate(key, silent){
+  const tpl = PAGE_LAYOUTS[key] || PAGE_LAYOUTS.clasico;
+  comicTemplate = PAGE_LAYOUTS[key] ? key : 'clasico';
+  const n = tpl.rects.length;
   comicLayout = n;
   if (!comicInitialized){
     comicPanels = [makeFrame(drawCanvas.toDataURL('image/png'))]; // tu dibujo actual = viñeta 1
@@ -1294,12 +1333,13 @@ function setComicLayout(n){
   while (comicPanels.length < n) comicPanels.push(makeFrame(getBlankSrc()));
   if (comicPanels.length > n) comicPanels.length = n;
   if (activePanel >= n) activePanel = n - 1;
+  if (activePanel < 0 && n > 0) activePanel = 0;
   renderComicStrip();
   scheduleComicSave();
-  toast('💥 Cómic de ' + n + ' viñetas listo. Pulsa una viñeta y dibújala arriba.');
+  if (!silent) toast('💥 Página «' + tpl.name + '» (' + n + ' viñetas). Pulsa una viñeta y dibújala arriba.');
 }
-document.querySelectorAll('.comic-layout-btn').forEach(b =>
-  b.addEventListener('click', () => setComicLayout(+b.dataset.layout)));
+document.querySelectorAll('.comic-template-btn').forEach(b =>
+  b.addEventListener('click', () => setComicTemplate(b.dataset.template)));
 
 /* ---------- Texto dentro del bocadillo ---------- */
 function wrapBubbleLines(ctx, text, maxWidth, fontPx){
@@ -1450,56 +1490,84 @@ document.getElementById('btnDemoComic').addEventListener('click', async () => {
 /* ---------- Exportar la página del cómic (.png) ---------- */
 document.getElementById('btnExportComic').addEventListener('click', async () => {
   syncActivePanel();
-  if (!comicPanels.length){ toast('💥 Primero elige cuántas viñetas quieres (2, 3, 4 o 6).'); return; }
-  const [cols, rows] = COMIC_STYLES[comicStyle].cols
-    ? [1, Math.max(1, comicPanels.length)]
-    : (COMIC_LAYOUTS[comicLayout] || [2,2]);
-  const tileW = comicLayout === 1 ? 1100 : 600, tileH = comicLayout === 1 ? 740 : 400, gap = COMIC_STYLES[comicStyle].gap, margin = 48;
-  const title = document.getElementById('comicTitle').value.trim();
-  const titleH = title ? 120 : 0;
-  const page = document.createElement('canvas');
-  page.width  = margin*2 + cols*tileW + (cols-1)*gap;
-  page.height = margin*2 + titleH + rows*tileH + (rows-1)*gap;
-  const x = page.getContext('2d');
+  if (!comicPanels.length){ toast('💥 Primero elige el diseño de la página (plantilla de viñetas).'); return; }
   const cfg = COMIC_STYLES[comicStyle];
-  x.fillStyle = cfg.paper; x.fillRect(0,0,page.width,page.height);
-  if (title){
+  const title = document.getElementById('comicTitle').value.trim();
+  const titleH = title ? 130 : 0;
+  let page;
+
+  const drawTitle = (x, pageW, margin) => {
+    if (!title) return;
     x.font = cfg.titleFont;
     x.textBaseline = 'middle';
     x.textAlign = cfg.titleAlign;
-    const txp = cfg.titleAlign === 'right' ? page.width - margin
-              : cfg.titleAlign === 'left'  ? margin : page.width / 2;
+    const txp = cfg.titleAlign === 'right' ? pageW - margin
+              : cfg.titleAlign === 'left'  ? margin : pageW / 2;
     if (cfg.titleBg){
       const tw = x.measureText(title).width + 56;
-      const bx = cfg.titleAlign === 'center' ? page.width/2 - tw/2
-               : cfg.titleAlign === 'right'  ? page.width - margin - tw : margin;
+      const bx = cfg.titleAlign === 'center' ? pageW/2 - tw/2
+               : cfg.titleAlign === 'right'  ? pageW - margin - tw : margin;
       x.fillStyle = cfg.titleBg; x.fillRect(bx, margin + 12, tw, titleH - 24);
       x.strokeStyle = cfg.ink; x.lineWidth = 5; x.strokeRect(bx, margin + 12, tw, titleH - 24);
     }
     x.fillStyle = cfg.titleColor;
     x.fillText(title, txp, margin + titleH/2);
-  }
-  for (let i = 0; i < cols*rows; i++){
-    const col = i % cols, row = Math.floor(i / cols);
+  };
+
+  const drawPanelAt = async (x, i, tx, ty, w, h, borderScale) => {
     const src = comicPanels[i] ? comicPanels[i].src : getBlankSrc();
     const img = await loadImageEl(src);
-    const tx = margin + col*(tileW+gap), ty = margin + titleH + row*(tileH+gap);
     const shape = (comicPanels[i] && comicPanels[i].shape) || 'rect';
     const fxv = (comicPanels[i] && comicPanels[i].fx) || 'none';
-    const bwI = cfg.irregular ? Math.max(3, cfg.border + [0,5,-2,3,1,-3][i % 6]) : cfg.border;
+    const bwI = (cfg.irregular ? Math.max(3, cfg.border + [0,5,-2,3,1,-3][i % 6]) : cfg.border) * borderScale;
     x.save();
-    x.translate(tx + tileW/2, ty + tileH/2);
+    x.translate(tx + w/2, ty + h/2);
     if (cfg.tilt) x.rotate((i % 2 ? 1 : -1) * 0.012);
-    panelShapePath(x, -tileW/2, -tileH/2, tileW, tileH, shape);
+    panelShapePath(x, -w/2, -h/2, w, h, shape);
     x.clip();
-    x.drawImage(img, -tileW/2, -tileH/2, tileW, tileH);
-    if (fxv === 'speed') drawSpeedLines(x, tileW, tileH, i);
-    else if (fxv === 'halftone') drawHalftone(x, tileW, tileH);
+    // Recorte "cover": el arte se enmarca como en un cómic real
+    const ia = img.naturalWidth / img.naturalHeight, ta = w / h;
+    let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+    if (ia > ta){ sw = img.naturalHeight * ta; sx = (img.naturalWidth - sw) / 2; }
+    else { sh = img.naturalWidth / ta; sy = (img.naturalHeight - sh) / 2; }
+    x.drawImage(img, sx, sy, sw, sh, -w/2, -h/2, w, h);
+    if (fxv === 'speed') drawSpeedLines(x, w, h, i);
+    else if (fxv === 'halftone') drawHalftone(x, w, h);
     x.restore();
-    // Borde con la misma forma (derecho, sin la inclinación del estilo humor)
     x.strokeStyle = cfg.ink; x.lineWidth = bwI;
-    panelShapePath(x, tx, ty, tileW, tileH, shape);
+    panelShapePath(x, tx, ty, w, h, shape);
     x.stroke();
+  };
+
+  if (COMIC_STYLES[comicStyle].cols){
+    // Webtoon: columna vertical continua (tiles 600×400 apilados)
+    const tileW = 600, tileH = 400, gap = cfg.gap, margin = 48;
+    const rows = Math.max(1, comicPanels.length);
+    page = document.createElement('canvas');
+    page.width = margin*2 + tileW;
+    page.height = margin*2 + titleH + rows*tileH + (rows-1)*gap;
+    const x = page.getContext('2d');
+    x.fillStyle = cfg.paper; x.fillRect(0,0,page.width,page.height);
+    drawTitle(x, page.width, margin);
+    for (let i = 0; i < rows; i++){
+      await drawPanelAt(x, i, margin, margin + titleH + i*(tileH+gap), tileW, tileH, 1);
+    }
+  } else {
+    // Página real (plantilla): lienzo vertical con las viñetas en su sitio
+    const PW = 1240, PH = 1680, margin = 56;
+    page = document.createElement('canvas');
+    page.width = PW; page.height = PH;
+    const x = page.getContext('2d');
+    x.fillStyle = cfg.paper; x.fillRect(0,0,PW,PH);
+    drawTitle(x, PW, margin);
+    const area = { x: margin, y: margin + titleH, w: PW - margin*2, h: PH - margin*2 - titleH };
+    const rects = (PAGE_LAYOUTS[comicTemplate] || PAGE_LAYOUTS.clasico).rects;
+    for (let i = 0; i < rects.length; i++){
+      const rc = rects[i];
+      await drawPanelAt(x, i,
+        area.x + rc[0]*area.w, area.y + rc[1]*area.h,
+        rc[2]*area.w, rc[3]*area.h, 1.9);
+    }
   }
   const slug = (title || 'mi-comic').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'mi-comic';
   downloadAsset(page.toDataURL('image/png'), slug + '.png');
@@ -2628,7 +2696,7 @@ function scheduleComicSave(){
     }
     if (token !== comicSaveToken) return; // hay un guardado más nuevo en camino
     pr.comic = {
-      layout: comicLayout, style: comicStyle,
+      layout: comicTemplate, style: comicStyle,
       title: document.getElementById('comicTitle').value,
       active: activePanel, panels
     };
@@ -2639,13 +2707,15 @@ function scheduleComicSave(){
 /* Restaurar un cómic guardado (proyecto abierto o arranque de la app) */
 function applyComicState(state){
   if (!state || !Array.isArray(state.panels) || !state.panels.length) return;
-  comicLayout = state.layout || comicPanels.length || 4;
+  comicTemplate = PAGE_LAYOUTS[state.layout] ? state.layout
+    : (state.layout === 6 ? 'manga' : state.layout === 3 ? 'doble' : state.layout === 1 ? 'splash' : 'clasico');
   comicInitialized = true;
   comicPanels = state.panels.map(p => {
     const f = makeFrame(p.src);
     f.shape = p.shape || 'rect'; f.fx = p.fx || 'none';
     return f;
   });
+  comicLayout = comicPanels.length;
   activePanel = Math.min(Math.max(0, state.active || 0), comicPanels.length - 1);
   if (state.title) document.getElementById('comicTitle').value = state.title;
   if (state.style && COMIC_STYLES[state.style]) setComicStyle(state.style, true);
