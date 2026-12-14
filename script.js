@@ -1083,13 +1083,65 @@ document.getElementById('btnClosePlayer').addEventListener('click', () => {
 });
 animModal.addEventListener('click', e => { if (e.target === animModal){ stopPlayTimer(); animModal.hidden = true; } });
 
-/* ---------- Exportar video WebM ---------- */
+/* ---------- Exportar video MP4 (WebCodecs: H.264 estándar con arranque rápido) ---------- */
+/* El MP4 de MediaRecorder sale fragmentado (moov al final) y algunos visores
+   no lo abren. Aquí codificamos cada fotograma con VideoEncoder (H.264) y
+   lo muxamos con mp4-muxer.js en un MP4 normal, reproducible en todo. */
+async function exportVideoMp4Wc(){
+  if (!window.Mp4Muxer || !('VideoEncoder' in window) || !('VideoFrame' in window)) return null;
+  const { Muxer, ArrayBufferTarget } = window.Mp4Muxer;
+  const muxer = new Muxer({
+    target: new ArrayBufferTarget(),
+    video: { codec: 'avc', width: W, height: H },
+    fastStart: 'in-memory',
+    firstTimestampBehavior: 'offset'
+  });
+  let encError = null;
+  const encoder = new VideoEncoder({
+    output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+    error: e => { encError = e; }
+  });
+  const cfg = { codec: 'avc1.640028', width: W, height: H, bitrate: 5000000, framerate: animFps };
+  const support = await VideoEncoder.isConfigSupported(cfg);
+  if (!support.supported) return null;
+  encoder.configure(support.config);
+  const vc = document.createElement('canvas'); vc.width = W; vc.height = H;
+  const vctx = vc.getContext('2d');
+  const frameDur = Math.round(1000000 / animFps);
+  for (let i = 0; i < frames.length; i++){
+    const img = await loadImageEl(frames[i].src);
+    vctx.fillStyle = '#ffffff'; vctx.fillRect(0,0,W,H);
+    vctx.drawImage(img, 0, 0, W, H);
+    const vf = new VideoFrame(vc, { timestamp: i * frameDur, duration: frameDur });
+    encoder.encode(vf, { keyFrame: i % Math.max(1, animFps) === 0 });
+    vf.close();
+    if (encError) throw encError;
+  }
+  await encoder.flush();
+  encoder.close();
+  if (encError) throw encError;
+  muxer.finalize();
+  const buf = muxer.target.buffer;
+  if (!buf || !buf.byteLength) return null;
+  return new Blob([buf], { type: 'video/mp4' });
+}
+
+/* ---------- Exportar video (MP4 WebCodecs; respaldo: MediaRecorder) ---------- */
 document.getElementById('btnExportVideo').addEventListener('click', async () => {
   if (!frames.length){ toast('🎞️ Primero captura al menos un fotograma.'); return; }
-  if (!window.MediaRecorder){ toast('😕 Tu navegador no permite exportar video. Prueba con Chrome o Edge.'); return; }
+  if (!window.MediaRecorder && !window.Mp4Muxer){ toast('😕 Tu navegador no permite exportar video. Prueba con Chrome o Edge.'); return; }
   const btn = document.getElementById('btnExportVideo');
-  btn.disabled = true; toast('🎞️ Grabando tu animación… un momento.');
+  btn.disabled = true; toast('🎞️ Creando tu video MP4… un momento.');
   try {
+    // 1) MP4 estándar por WebCodecs (se reproduce en todo: galería, WhatsApp, VLC…)
+    try {
+      const wcBlob = await exportVideoMp4Wc();
+      if (wcBlob && wcBlob.size){
+        downloadAsset(wcBlob, 'mi-animacion.mp4');
+        toast('💾 ¡Video MP4 guardado! Busca “mi-animacion.mp4” en tus descargas.');
+        return;
+      }
+    } catch (e) { console.warn('MP4 por WebCodecs no disponible; usando MediaRecorder:', e); }
     const vc = document.createElement('canvas'); vc.width = W; vc.height = H;
     const vctx = vc.getContext('2d');
     const stream = vc.captureStream(animFps);

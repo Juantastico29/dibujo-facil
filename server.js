@@ -33,6 +33,8 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, '127.0.0.1', () => {
+// Escucha en todas las interfaces: también accesible desde el teléfono
+// en la misma red Wi-Fi (http://<IP-de-la-PC>:5173 y su APK ahi mismo).
+server.listen(PORT, () => {
   console.log('Dibujo Fácil sirviendo en http://localhost:' + PORT);
 });

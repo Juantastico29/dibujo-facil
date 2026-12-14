@@ -45,7 +45,7 @@ Debajo del lienzo hay un pequeño estudio de animación:
 3. Activa **🧅 Papel cebolla** para ver el fotograma anterior como fantasma y calcar el movimiento con precisión.
 4. En la línea de tiempo puedes **clic en un fotograma para editarlo**, duplicarlo ⧉, borrarlo 🗑️ y reordenarlo ⬅️ ➡️.
 5. Pulsa **▶ Reproducir animación** para verla en el reproductor (velocidad 1–12 fps, fotograma a fotograma ⏮ ⏭, en bucle 🔁).
-6. Exporta tu película como **video `.mp4`** (H.264; si el navegador no puede grabar MP4, se genera WebM como respaldo) o como **lámina PNG** con todos los fotogramas.
+6. Exporta tu película como **video `.mp4`** estándar (**H.264 con arranque rápido** generado fotograma a fotograma con WebCodecs + `mp4-muxer.js` — se reproduce en galerías, WhatsApp, VLC, etc.; si el dispositivo no soporta WebCodecs, se usa MediaRecorder MP4/WebM como respaldo) o como **lámina PNG** con todos los fotogramas.
 
 El botón **✨ Ejemplo: pelota que rebota** genera una animación de demostración de 16 fotogramas para ver cómo funciona al instante.
 
