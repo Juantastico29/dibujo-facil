@@ -26,8 +26,8 @@
 
 <div class="download-bar">
   <span class="dl-label">📥 Descarga Dibujo Fácil:</span>
-  <a class="dl-btn" href="downloads/Dibujo-Facil-Setup-1.4.2.exe" download>🖥️ Windows (.exe)</a>
-  <a class="dl-btn" href="downloads/DibujoFacil-debug.apk" download>📱 Android (.apk)</a>
+  <a class="dl-btn" href="https://dibujo-facil.netlify.app/downloads/Dibujo-Facil-Setup.exe" download>🖥️ Windows (.exe)</a>
+  <a class="dl-btn" href="https://dibujo-facil.netlify.app/downloads/DibujoFacil-debug.apk" download>📱 Android (.apk)</a>
 </div>
 
 <div class="layout">
@@ -97,18 +97,6 @@
         </div>
 
         <div class="tool-group">
-          <label class="tlabel">📄 Tamaño de hoja</label>
-          <select id="paperSizeSelect" aria-label="Tamaño de hoja de dibujo">
-            <option value="actual">Actual (900×600)</option>
-            <option value="carta-v">Carta vertical · 8.5×11″ (216×279 mm)</option>
-            <option value="carta-h">Carta horizontal · 11×8.5″ (279×216 mm)</option>
-            <option value="oficio-v">Oficio vertical · 8.5×13″ (216×330 mm)</option>
-            <option value="oficio-h">Oficio horizontal · 13×8.5″ (330×216 mm)</option>
-          </select>
-          <div style="font-size:.72rem; color:var(--muted); font-weight:700; margin-top:6px;">Medidas exactas a 150 dpi · tu dibujo se conserva</div>
-        </div>
-
-        <div class="tool-group">
           <label class="tlabel">Tipo de trazo</label>
           <div class="tool-row" id="brushTypeRow">
             <button class="tool-btn" type="button" data-brushtype="mina"><span class="ic">✏️</span>Mina fina</button>
@@ -154,6 +142,15 @@
         <button class="abtn" id="btnUndo" type="button" disabled>↩️ Deshacer</button>
         <button class="abtn" id="btnRedo" type="button" disabled>↪️ Rehacer</button>
         <button class="abtn" id="btnGrid" type="button">🔲 Cuadrícula: OFF</button>
+        <label class="paper-label">📄 Hoja:
+          <select id="paperSizeSelect" aria-label="Tamaño de hoja de dibujo">
+            <option value="actual">Actual (900×600)</option>
+            <option value="carta-v">Carta vertical · 8.5×11″ (216×279 mm)</option>
+            <option value="carta-h">Carta horizontal · 11×8.5″ (279×216 mm)</option>
+            <option value="oficio-v">Oficio vertical · 8.5×13″ (216×330 mm)</option>
+            <option value="oficio-h">Oficio horizontal · 13×8.5″ (330×216 mm)</option>
+          </select>
+        </label>
         <div class="zoom-ctrl" aria-label="Zoom del lienzo">
           <button class="abtn" id="btnZoomOut" type="button" title="Alejar (Ctrl+-)">➖</button>
           <button class="abtn" id="btnZoomReset" type="button" title="Zoom 100% (Ctrl+0)">100%</button>

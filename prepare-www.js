@@ -17,18 +17,23 @@ if (!process.argv.includes('--downloads')) {
   process.exit(0);
 }
 const downloadsDir = path.join(www, 'downloads');
+const rootDownloadsDir = path.join(root, 'downloads');
 fs.mkdirSync(downloadsDir, { recursive: true });
+fs.mkdirSync(rootDownloadsDir, { recursive: true });
 const apkSrc = path.join(root, 'DibujoFacil-debug.apk');
 if (fs.existsSync(apkSrc)) {
   fs.copyFileSync(apkSrc, path.join(downloadsDir, 'DibujoFacil-debug.apk'));
-  console.log('www/downloads/DibujoFacil-debug.apk');
+  fs.copyFileSync(apkSrc, path.join(rootDownloadsDir, 'DibujoFacil-debug.apk'));
+  console.log('www/downloads/DibujoFacil-debug.apk (nombre estable)');
 }
 const distDir = path.join(root, 'dist');
 if (fs.existsSync(distDir)) {
   const exe = fs.readdirSync(distDir).filter(f => /^Dibujo-Facil-Setup-.*\.exe$/.test(f)).sort().pop();
   if (exe) {
-    fs.copyFileSync(path.join(distDir, exe), path.join(downloadsDir, exe));
-    console.log('www/downloads/' + exe + ' (' + Math.round(fs.statSync(path.join(downloadsDir, exe)).size / 1048576) + ' MB)');
+    // Nombre ESTABLE para que los botones de descarga nunca apunten a una versión vieja (404)
+    fs.copyFileSync(path.join(distDir, exe), path.join(downloadsDir, 'Dibujo-Facil-Setup.exe'));
+    fs.copyFileSync(path.join(distDir, exe), path.join(rootDownloadsDir, 'Dibujo-Facil-Setup.exe'));
+    console.log('www/downloads/Dibujo-Facil-Setup.exe (' + exe + ', ' + Math.round(fs.statSync(path.join(downloadsDir, 'Dibujo-Facil-Setup.exe')).size / 1048576) + ' MB)');
   }
 }
 console.log('Web preparada para Android (Capacitor).');

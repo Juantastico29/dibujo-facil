@@ -2290,7 +2290,7 @@ const btnZoomResetEl = document.getElementById('btnZoomReset');
 
 function applyZoom(){
   const z = ZOOM_LEVELS[zoomIdx];
-  canvasStageEl.style.width = z + '%';
+  canvasStageEl.style.width = (z === 100) ? '' : z + '%'; // 100% = hoja completa ajustada a pantalla
   btnZoomResetEl.textContent = z + '%';
   document.getElementById('btnZoomOut').disabled = zoomIdx === 0;
   document.getElementById('btnZoomIn').disabled = zoomIdx === ZOOM_LEVELS.length - 1;
@@ -2854,8 +2854,10 @@ let currentPaper = 'actual';
 function updatePaperStage(){
   const stage = document.getElementById('canvasStage');
   const ratio = W + ' / ' + H;
+  document.documentElement.style.setProperty('--paper-ratio', (W / H).toFixed(4));
   if (stage) stage.style.aspectRatio = ratio;
   [drawCanvas, guideCanvas, previewCanvas].forEach(cv => { cv.style.aspectRatio = ratio; });
+  if (typeof applyZoom === 'function') applyZoom(); // reaplica el ajuste 100% con la nueva proporción
 }
 
 function setPaperSize(key, silent){

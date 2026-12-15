@@ -565,7 +565,7 @@
   /* ---------- ZOOM DEL LIENZO ---------- */
   .canvas-outer{position:relative;}
   .canvas-wrap{overflow:auto; max-height:78vh; scrollbar-width:thin;}
-  .canvas-stage{position:relative; width:100%; margin:0 auto;}
+  .canvas-stage{position:relative; width:min(100%, calc(78vh * var(--paper-ratio, 1.5))); margin:0 auto;}
   .zoom-ctrl{display:flex; gap:6px; align-items:center;}
   .zoom-ctrl .abtn{padding:9px 13px; min-width:46px;}
   #btnZoomReset{min-width:78px; font-weight:800;}
@@ -642,6 +642,9 @@
     font-size:.88rem; font-weight:800; background:#ffffff; color:var(--ink);
     min-width:230px; max-width:100%; cursor:pointer;
   }
+
+  .paper-label{display:flex; align-items:center; gap:8px; font-weight:800; font-size:.92rem;}
+  .paper-label #paperSizeSelect{min-width:210px;}
 
   /* ---------- RESPONSIVE ---------- */
   @media (max-width:1180px){
