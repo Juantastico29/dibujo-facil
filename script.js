@@ -2907,6 +2907,7 @@ function updatePaperStage(){
   [drawCanvas, guideCanvas, previewCanvas].forEach(cv => { cv.style.aspectRatio = ratio; });
   const info = document.getElementById('paperInfo');
   if (info) info.textContent = (PAPER_SIZES[currentPaper] ? PAPER_SIZES[currentPaper].label : currentPaper) + ' · ' + W + '×' + H + ' px';
+  syncFloatInfo();
   if (typeof applyZoom === 'function') applyZoom(); // reaplica el ajuste 100% con la nueva proporción
 }
 
@@ -2961,6 +2962,81 @@ btnMarginsEl.addEventListener('click', () => {
   renderGuideLayer();
 });
 syncMarginsButton();
+
+/* ============================================================
+   HOJA FLOTANTE 🪟: el lienzo sale de su hueco en una ventana
+   flotante sobre la app (arrastrable, minimizable y a pantalla
+   completa) para dibujar cómodo, sobre todo en el teléfono.
+   ============================================================ */
+let floatingSheetOn = false;
+let floatHomeParent = null, floatHomeNext = null;
+const floatingSheetEl = document.getElementById('floatingSheet');
+const floatBodyEl = document.getElementById('floatBody');
+const btnFloatToggleEl = document.getElementById('btnFloatToggle');
+
+function syncFloatInfo(){
+  const fi = document.getElementById('floatInfo');
+  if (fi) fi.textContent = (PAPER_SIZES[currentPaper] ? PAPER_SIZES[currentPaper].label : currentPaper) + ' · ' + W + '×' + H + ' px';
+}
+function setFloating(on, silent){
+  const wrap = canvasWrapEl;
+  if (on && !floatingSheetOn){
+    floatHomeParent = wrap.parentNode; floatHomeNext = wrap.nextSibling;
+    floatBodyEl.appendChild(wrap);
+    floatingSheetEl.hidden = false;
+    floatingSheetEl.classList.remove('collapsed');
+    floatingSheetEl.style.left = '50%';
+    floatingSheetEl.style.top = '54%';
+    floatingSheetEl.style.transform = 'translate(-50%,-50%)';
+    floatingSheetOn = true;
+  } else if (!on && floatingSheetOn){
+    if (floatHomeParent) floatHomeParent.insertBefore(wrap, floatHomeNext);
+    floatingSheetEl.hidden = true;
+    floatingSheetOn = false;
+  } else return;
+  document.body.classList.toggle('floating-open', floatingSheetOn);
+  btnFloatToggleEl.classList.toggle('on', floatingSheetOn);
+  btnFloatToggleEl.textContent = floatingSheetOn ? '🪟 Flotante: ON' : '🪟 Hoja flotante';
+  try { localStorage.setItem('dibujoFacilFlotante', floatingSheetOn ? '1' : '0'); } catch(_){}
+  syncFloatInfo();
+  applyZoom();
+  if (!silent) toast(floatingSheetOn
+    ? '🪟 Hoja flotante: arrástrala desde la barra azul; doble clic para minimizarla.'
+    : '🪟 La hoja volvió a su sitio.');
+}
+btnFloatToggleEl.addEventListener('click', () => setFloating(!floatingSheetOn));
+document.getElementById('btnFloatClose').addEventListener('click', () => setFloating(false));
+document.getElementById('btnFloatUndo').addEventListener('click', () => { undo(); scheduleAutosave(); });
+document.getElementById('btnFloatFull').addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if (floatingSheetEl.requestFullscreen) await floatingSheetEl.requestFullscreen();
+  } catch(_){ toast('⛶ Pantalla completa no disponible aquí.'); }
+});
+let floatDrag = null;
+const floatHeadEl = document.getElementById('floatHead');
+floatHeadEl.addEventListener('pointerdown', e => {
+  if (!floatingSheetOn || e.target.closest('button')) return;
+  const rect = floatingSheetEl.getBoundingClientRect();
+  floatDrag = { dx: e.clientX - rect.left, dy: e.clientY - rect.top, moved: false };
+  try { floatHeadEl.setPointerCapture(e.pointerId); } catch(_){}
+  e.preventDefault();
+});
+floatHeadEl.addEventListener('pointermove', e => {
+  if (!floatDrag) return;
+  const pw = floatingSheetEl.offsetWidth, ph = floatingSheetEl.offsetHeight;
+  if (!floatDrag.moved){ floatingSheetEl.style.transform = 'none'; floatDrag.moved = true; }
+  floatingSheetEl.style.left = Math.max(4, Math.min(window.innerWidth - pw - 4, e.clientX - floatDrag.dx)) + 'px';
+  floatingSheetEl.style.top = Math.max(4, Math.min(window.innerHeight - 48, e.clientY - floatDrag.dy)) + 'px';
+});
+const endFloatDrag = () => { floatDrag = null; };
+floatHeadEl.addEventListener('pointerup', endFloatDrag);
+floatHeadEl.addEventListener('pointercancel', endFloatDrag);
+floatHeadEl.addEventListener('dblclick', e => {
+  if (e.target.closest('button')) return;
+  floatingSheetEl.classList.toggle('collapsed');
+});
+try { if (localStorage.getItem('dibujoFacilFlotante') === '1') setFloating(true, true); } catch(_){}
 
 /* ---------- Inicio ---------- */
 setColor(currentColor);

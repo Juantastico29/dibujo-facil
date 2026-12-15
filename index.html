@@ -155,6 +155,7 @@
         <button class="abtn" id="btnUndo" type="button" disabled>↩️ Deshacer</button>
         <button class="abtn" id="btnRedo" type="button" disabled>↪️ Rehacer</button>
         <button class="abtn" id="btnGrid" type="button">🔲 Cuadrícula: OFF</button>
+        <button class="abtn" id="btnFloatToggle" type="button" title="Sacar la hoja en una ventana flotante sobre la app">🪟 Hoja flotante</button>
         <button class="abtn" id="btnMargins" type="button" title="Mostrar u ocultar los márgenes de la hoja">📐 Márgenes: ON</button>
         <div class="zoom-ctrl" aria-label="Zoom del lienzo">
           <button class="abtn" id="btnZoomOut" type="button" title="Alejar (Ctrl+-)">➖</button>
@@ -419,6 +420,18 @@
       <button class="abtn save" id="inputDialogOk" type="button">Aceptar</button>
     </div>
   </div>
+</div>
+
+<!-- Hoja flotante sobre la app (dibujar cómodo en el teléfono) -->
+<div id="floatingSheet" hidden>
+  <div class="float-head" id="floatHead">
+    <span>⠿ 📄 Hoja flotante</span>
+    <span id="floatInfo" class="sp"></span>
+    <button class="abtn" id="btnFloatUndo" type="button" title="Deshacer (Ctrl+Z)" style="padding:6px 10px;">↩️</button>
+    <button class="abtn" id="btnFloatFull" type="button" title="Pantalla completa" style="padding:6px 10px;">⛶</button>
+    <button class="abtn danger" id="btnFloatClose" type="button" title="Volver la hoja a su sitio" style="padding:6px 10px;">✕</button>
+  </div>
+  <div class="float-body" id="floatBody"></div>
 </div>
 
 <div id="toast" role="status"></div>
