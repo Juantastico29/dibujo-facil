@@ -639,42 +639,50 @@ function renderGuideLayer(){
     gctx.stroke();
   }
 
-  /* Márgenes de la hoja (área útil): Carta/Oficio = 0,75″ reales a 150 dpi */
+  /* Márgenes de la hoja (área útil): Carta/Oficio = 0,75″ reales a 150 dpi.
+     Grosor y letras escalan según el ancho en pantalla para leerse
+     también en el teléfono (lienzo chico = letra lógica más grande). */
   if (showMargins){
     const inset = (currentPaper === 'actual') ? 60 : Math.round(0.75 * 150);
+    const dispW = Math.max(200, drawCanvas.clientWidth || W);
+    const k = W / dispW; // píxeles lógicos por píxel de pantalla
+    const lw = Math.max(4.5, 1.8 * k);
+    const rulerFont = Math.max(26, Math.round(12 * k));
+    const badgeFont = Math.max(30, Math.round(14 * k));
+    const tickLen = Math.max(22, Math.round(10 * k));
     gctx.save();
     gctx.strokeStyle = 'rgba(214,40,40,0.72)';
-    gctx.lineWidth = 4.5;
-    gctx.setLineDash([16, 10]);
+    gctx.lineWidth = lw;
+    gctx.setLineDash([Math.max(16, 7 * k), Math.max(10, 4.5 * k)]);
     gctx.strokeRect(inset, inset, Math.max(10, W - inset * 2), Math.max(10, H - inset * 2));
     gctx.setLineDash([]);
-    gctx.fillStyle = 'rgba(214,40,40,0.75)';
-    gctx.font = '700 22px system-ui, sans-serif';
+    gctx.fillStyle = 'rgba(214,40,40,0.82)';
+    gctx.font = '800 ' + Math.round(rulerFont * 0.85) + 'px system-ui, sans-serif';
     gctx.textAlign = 'left'; gctx.textBaseline = 'bottom';
     gctx.fillText('MARGEN', inset + 6, inset - 8);
     gctx.restore();
     /* Reglas en pulgadas (150 px = 1″) + medida impresa en la esquina:
        al cambiar de hoja se nota al instante (8″, 11″, 13″…). */
     gctx.save();
-    gctx.fillStyle = 'rgba(32,38,46,0.65)';
-    gctx.strokeStyle = 'rgba(32,38,46,0.65)';
-    gctx.lineWidth = 2;
-    gctx.font = '800 26px system-ui, sans-serif';
+    gctx.fillStyle = 'rgba(32,38,46,0.72)';
+    gctx.strokeStyle = 'rgba(32,38,46,0.72)';
+    gctx.lineWidth = Math.max(2, 0.9 * k);
+    gctx.font = '800 ' + rulerFont + 'px system-ui, sans-serif';
     if (currentPaper !== 'actual'){
       gctx.textAlign = 'center'; gctx.textBaseline = 'top';
       for (let inch = 0, x = 0; x <= W; inch++, x += 150){
-        gctx.beginPath(); gctx.moveTo(x, 0); gctx.lineTo(x, 22); gctx.stroke();
-        if (inch > 0) gctx.fillText(String(inch), x, 26);
+        gctx.beginPath(); gctx.moveTo(x, 0); gctx.lineTo(x, tickLen); gctx.stroke();
+        if (inch > 0) gctx.fillText(String(inch), x, tickLen + 4);
       }
       gctx.textAlign = 'left'; gctx.textBaseline = 'alphabetic';
       for (let inch = 1, y = 150; y <= H; inch++, y += 150){
-        gctx.beginPath(); gctx.moveTo(0, y); gctx.lineTo(22, y); gctx.stroke();
-        gctx.fillText(String(inch), 18, y + 7);
+        gctx.beginPath(); gctx.moveTo(0, y); gctx.lineTo(tickLen, y); gctx.stroke();
+        gctx.fillText(String(inch), tickLen + 4, y + rulerFont * 0.35);
       }
     }
     gctx.textAlign = 'right'; gctx.textBaseline = 'alphabetic';
-    gctx.font = '800 30px system-ui, sans-serif';
-    gctx.fillStyle = 'rgba(214,40,40,0.75)';
+    gctx.font = '800 ' + badgeFont + 'px system-ui, sans-serif';
+    gctx.fillStyle = 'rgba(214,40,40,0.82)';
     gctx.fillText(currentPaper === 'actual' ? (W + '×' + H + ' px') : ((W/150).toFixed(1) + '″ × ' + (H/150).toFixed(1) + '″'), W - 14, H - 14);
     gctx.restore();
   }
