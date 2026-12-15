@@ -653,6 +653,14 @@
   }
   #paperInfo{font-weight:800; color:var(--primary-dark); font-size:.9rem;}
 
+  /* Mesa de trabajo contrastante: la hoja blanca siempre se distingue */
+  .canvas-wrap{
+    background-color:#d9dee6;
+    background-image:radial-gradient(rgba(22,22,22,.12) 1.4px, transparent 1.5px);
+    background-size:18px 18px;
+  }
+  .canvas-stage{box-shadow:0 0 0 4px #161616, 0 18px 40px rgba(22,22,22,.38);}
+
   /* ---------- RESPONSIVE ---------- */
   @media (max-width:1180px){
     .layout{grid-template-columns:250px minmax(0,1fr);}
