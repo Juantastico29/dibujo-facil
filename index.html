@@ -97,6 +97,18 @@
         </div>
 
         <div class="tool-group">
+          <label class="tlabel">📄 Tamaño de hoja</label>
+          <select id="paperSizeSelect" aria-label="Tamaño de hoja de dibujo">
+            <option value="actual">Actual (900×600)</option>
+            <option value="carta-v">Carta vertical · 8.5×11″ (216×279 mm)</option>
+            <option value="carta-h">Carta horizontal · 11×8.5″ (279×216 mm)</option>
+            <option value="oficio-v">Oficio vertical · 8.5×13″ (216×330 mm)</option>
+            <option value="oficio-h">Oficio horizontal · 13×8.5″ (330×216 mm)</option>
+          </select>
+          <div style="font-size:.72rem; color:var(--muted); font-weight:700; margin-top:6px;">Medidas exactas a 150 dpi · tu dibujo se conserva</div>
+        </div>
+
+        <div class="tool-group">
           <label class="tlabel">Tipo de trazo</label>
           <div class="tool-row" id="brushTypeRow">
             <button class="tool-btn" type="button" data-brushtype="mina"><span class="ic">✏️</span>Mina fina</button>

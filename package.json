@@ -1,6 +1,6 @@
 {
   "name": "dibujo-facil",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "description": "Dibujo Fácil — app para aprender a dibujar paso a paso (Paint + tutoriales + animación + cómics + escáner)",
   "main": "electron-main.js",
   "author": "Dibujo Fácil",

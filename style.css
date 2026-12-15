@@ -637,6 +637,12 @@
   .dl-btn:hover{background:#2251c9; color:#ffffff; transform:translate(-1px,-1px); box-shadow:4px 4px 0 #161616;}
   .dl-btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 #161616;}
 
+  #paperSizeSelect{
+    border:3px solid #161616; border-radius:8px; padding:10px 12px; font-family:inherit;
+    font-size:.88rem; font-weight:800; background:#ffffff; color:var(--ink);
+    min-width:230px; max-width:100%; cursor:pointer;
+  }
+
   /* ---------- RESPONSIVE ---------- */
   @media (max-width:1180px){
     .layout{grid-template-columns:250px minmax(0,1fr);}

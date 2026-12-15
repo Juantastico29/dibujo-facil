@@ -3,7 +3,7 @@
 /* ============================================================
    DIBUJO FÁCIL — app con tutoriales guiados paso a paso
    ============================================================ */
-const W = 900, H = 600;               // tamaño lógico del lienzo
+let W = 900, H = 600;                 // tamaño lógico del lienzo (lo cambia el selector de hoja)
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
 
 const drawCanvas   = document.getElementById('drawCanvas');
@@ -2836,6 +2836,64 @@ function projectCanvasDataUrl(){
     return t.toDataURL('image/jpeg', 0.88);
   } catch(_){ return png; }
 }
+
+/* ============================================================
+   TAMAÑO DE HOJA 📄: Actual, Carta y Oficio con medidas exactas
+   (pulgadas → píxeles a 150 dpi: 8.5″=1275px, 11″=1650px, 13″=1950px).
+   Al cambiar, el dibujo actual se conserva ajustado a la nueva hoja.
+   ============================================================ */
+const PAPER_SIZES = {
+  'actual':   { label: 'Actual (900×600)', w: 900, h: 600 },
+  'carta-v':  { label: 'Carta vertical · 8.5×11″ (216×279 mm)', w: 1275, h: 1650 },
+  'carta-h':  { label: 'Carta horizontal · 11×8.5″ (279×216 mm)', w: 1650, h: 1275 },
+  'oficio-v': { label: 'Oficio vertical · 8.5×13″ (216×330 mm)', w: 1275, h: 1950 },
+  'oficio-h': { label: 'Oficio horizontal · 13×8.5″ (330×216 mm)', w: 1950, h: 1275 }
+};
+let currentPaper = 'actual';
+
+function updatePaperStage(){
+  const stage = document.getElementById('canvasStage');
+  const ratio = W + ' / ' + H;
+  if (stage) stage.style.aspectRatio = ratio;
+  [drawCanvas, guideCanvas, previewCanvas].forEach(cv => { cv.style.aspectRatio = ratio; });
+}
+
+function setPaperSize(key, silent){
+  const preset = PAPER_SIZES[key] || PAPER_SIZES.actual;
+  currentPaper = PAPER_SIZES[key] ? key : 'actual';
+  const sel = document.getElementById('paperSizeSelect');
+  if (sel) sel.value = currentPaper;
+  try { localStorage.setItem('dibujoFacilHoja', currentPaper); } catch(_){}
+  const nw = preset.w, nh = preset.h;
+  if (nw === W && nh === H){ updatePaperStage(); return; }
+  const snapshot = drawCanvas.toDataURL('image/png');
+  const oldW = W, oldH = H;
+  W = nw; H = nh;
+  [drawCanvas, guideCanvas, previewCanvas].forEach(cv => { cv.width = W * DPR; cv.height = H * DPR; });
+  [dctx, gctx, pctx].forEach(ctx => ctx.setTransform(DPR, 0, 0, DPR, 0, 0));
+  clearWhite(dctx);
+  updatePaperStage();
+  const img = new Image();
+  img.onload = () => {
+    const s = Math.min(W / oldW, H / oldH);
+    const dw = oldW * s, dh = oldH * s;
+    dctx.save(); dctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    dctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    dctx.restore();
+    renderGuideLayer();
+    syncActivePanel();
+    scheduleAutosave();
+  };
+  img.src = snapshot;
+  if (!silent) toast('📄 Hoja: ' + preset.label + '. Tu dibujo se conservó en la nueva hoja.');
+}
+document.getElementById('paperSizeSelect').addEventListener('change', e => setPaperSize(e.target.value));
+
+/* Aplicar la última hoja elegida al arrancar */
+let _savedPaper = 'actual';
+try { _savedPaper = localStorage.getItem('dibujoFacilHoja') || 'actual'; } catch(_){}
+if (PAPER_SIZES[_savedPaper] && _savedPaper !== 'actual') setPaperSize(_savedPaper, true);
+else updatePaperStage();
 
 /* ---------- Inicio ---------- */
 setColor(currentColor);

@@ -10,6 +10,12 @@ fs.mkdirSync(www, { recursive: true });
 });
 
 // Alojados en la web: APK de Android e instalador de Windows (botones de descarga)
+// Solo con --downloads (despliegue web/Netlify): la APK de Android NO debe
+// incluirlos en sus assets (el .exe pesa 117 MB).
+if (!process.argv.includes('--downloads')) {
+  console.log('Web preparada para Android (Capacitor) — sin descargas.');
+  process.exit(0);
+}
 const downloadsDir = path.join(www, 'downloads');
 fs.mkdirSync(downloadsDir, { recursive: true });
 const apkSrc = path.join(root, 'DibujoFacil-debug.apk');

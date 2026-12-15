@@ -1,10 +1,10 @@
-# Netlify: sitio estático. Al construir, prepare-www.js copia
-# index.html + style.css + script.js a www/ y se publica www/.
+# Netlify: sitio estático. Al construir, prepare-www.js --downloads copia
+# la web + los instalables (exe/apk) a www/downloads/ y se publica www/.
 # (Si despliegas arrastrando la carpeta a mano, arrastra la raíz
 #  del proyecto o la carpeta www/: ambas tienen index.html.)
 [build]
   publish = "www"
-  command = "node prepare-www.js"
+  command = "node prepare-www.js --downloads"
 
 # Que el navegador no guarde en caché los archivos al editarlos
 [[headers]]
