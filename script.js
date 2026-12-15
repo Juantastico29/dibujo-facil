@@ -653,6 +653,30 @@ function renderGuideLayer(){
     gctx.textAlign = 'left'; gctx.textBaseline = 'bottom';
     gctx.fillText('MARGEN', inset + 6, inset - 8);
     gctx.restore();
+    /* Reglas en pulgadas (150 px = 1″) + medida impresa en la esquina:
+       al cambiar de hoja se nota al instante (8″, 11″, 13″…). */
+    gctx.save();
+    gctx.fillStyle = 'rgba(32,38,46,0.65)';
+    gctx.strokeStyle = 'rgba(32,38,46,0.65)';
+    gctx.lineWidth = 2;
+    gctx.font = '700 20px system-ui, sans-serif';
+    if (currentPaper !== 'actual'){
+      gctx.textAlign = 'center'; gctx.textBaseline = 'top';
+      for (let inch = 0, x = 0; x <= W; inch++, x += 150){
+        gctx.beginPath(); gctx.moveTo(x, 0); gctx.lineTo(x, 14); gctx.stroke();
+        if (inch > 0) gctx.fillText(String(inch), x, 18);
+      }
+      gctx.textAlign = 'left'; gctx.textBaseline = 'alphabetic';
+      for (let inch = 1, y = 150; y <= H; inch++, y += 150){
+        gctx.beginPath(); gctx.moveTo(0, y); gctx.lineTo(14, y); gctx.stroke();
+        gctx.fillText(String(inch), 18, y + 7);
+      }
+    }
+    gctx.textAlign = 'right'; gctx.textBaseline = 'alphabetic';
+    gctx.font = '800 24px system-ui, sans-serif';
+    gctx.fillStyle = 'rgba(214,40,40,0.75)';
+    gctx.fillText(currentPaper === 'actual' ? (W + '×' + H + ' px') : ((W/150).toFixed(1) + '″ × ' + (H/150).toFixed(1) + '″'), W - 14, H - 14);
+    gctx.restore();
   }
 
   if (currentLesson && guideVisible){
@@ -2873,6 +2897,8 @@ function updatePaperStage(){
   document.documentElement.style.setProperty('--paper-ratio', (W / H).toFixed(4));
   if (stage) stage.style.aspectRatio = ratio;
   [drawCanvas, guideCanvas, previewCanvas].forEach(cv => { cv.style.aspectRatio = ratio; });
+  const info = document.getElementById('paperInfo');
+  if (info) info.textContent = (PAPER_SIZES[currentPaper] ? PAPER_SIZES[currentPaper].label : currentPaper) + ' · ' + W + '×' + H + ' px';
   if (typeof applyZoom === 'function') applyZoom(); // reaplica el ajuste 100% con la nueva proporción
 }
 

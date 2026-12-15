@@ -646,6 +646,13 @@
   .paper-label{display:flex; align-items:center; gap:8px; font-weight:800; font-size:.92rem;}
   .paper-label #paperSizeSelect{min-width:210px;}
 
+  .paper-bar{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    background:#ffffff; border:3px solid #161616; border-radius:10px;
+    padding:9px 12px; margin-bottom:12px; box-shadow:4px 4px 0 #161616;
+  }
+  #paperInfo{font-weight:800; color:var(--primary-dark); font-size:.9rem;}
+
   /* ---------- RESPONSIVE ---------- */
   @media (max-width:1180px){
     .layout{grid-template-columns:250px minmax(0,1fr);}
