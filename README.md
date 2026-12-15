@@ -34,7 +34,7 @@ La guía se puede ocultar 👁️, hacer más suave (control "Guía suave") y ha
 | 🎨 Colores | Paleta del estilo (16–18 tonos) + botón **＋ Más colores** (24 tonos extra: espectro, tierras y pieles) + fila de **recientes** + selector personalizado |
 | ↩️ Deshacer / ↪️ Rehacer | Historial completo (también `Ctrl+Z` / `Ctrl+Y`) |
 | 💾 Guardar | Descarga tu dibujo como PNG |
-| 🔍 Zoom del lienzo | Botones ➖ / % / ➕ (50 %–400 %), **Ctrl+rueda** sobre el lienzo y `Ctrl +` / `Ctrl −` / `Ctrl+0`. Al ampliar, el lienzo se desplaza con las barras del marco para dibujar detalles finos (las coordenadas se adaptan automáticamente) · **📄 Tamaño de hoja:** Actual (900×600), **Carta** 8.5×11″ (216×279 mm) y **Oficio** 8.5×13″ (216×330 mm), vertical u horizontal, con medidas exactas a 150 dpi y persistencia de la última elección; al cambiar de hoja el dibujo se conserva ajustado a la nueva |
+| 🔍 Zoom del lienzo | Botones ➖ / % / ➕ (50 %–400 %), **Ctrl+rueda** sobre el lienzo y `Ctrl +` / `Ctrl −` / `Ctrl+0`. Al ampliar, el lienzo se desplaza con las barras del marco para dibujar detalles finos (las coordenadas se adaptan automáticamente) · **📄 Tamaño de hoja:** Actual (900×600), **Carta** 8.5×11″ (216×279 mm) y **Oficio** 8.5×13″ (216×330 mm), vertical u horizontal, con medidas exactas a 150 dpi y persistencia de la última elección; al cambiar de hoja el dibujo se conserva ajustado a la nueva; la hoja siempre muestra su borde y, con **📐 Márgenes**, la línea punteada del área útil (0,75″ reales en Carta/Oficio), que no sale en las descargas |
 
 ## 🎬 Animación cuadro a cuadro
 

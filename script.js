@@ -639,6 +639,22 @@ function renderGuideLayer(){
     gctx.stroke();
   }
 
+  /* Márgenes de la hoja (área útil): Carta/Oficio = 0,75″ reales a 150 dpi */
+  if (showMargins){
+    const inset = (currentPaper === 'actual') ? 60 : Math.round(0.75 * 150);
+    gctx.save();
+    gctx.strokeStyle = 'rgba(214,40,40,0.55)';
+    gctx.lineWidth = 3;
+    gctx.setLineDash([16, 10]);
+    gctx.strokeRect(inset, inset, Math.max(10, W - inset * 2), Math.max(10, H - inset * 2));
+    gctx.setLineDash([]);
+    gctx.fillStyle = 'rgba(214,40,40,0.75)';
+    gctx.font = '700 22px system-ui, sans-serif';
+    gctx.textAlign = 'left'; gctx.textBaseline = 'bottom';
+    gctx.fillText('MARGEN', inset + 6, inset - 8);
+    gctx.restore();
+  }
+
   if (currentLesson && guideVisible){
     const shapes = currentLesson.steps[currentStep].shapes || [];
     gctx.strokeStyle = 'rgba(37,99,235,' + guideAlpha + ')';
@@ -2896,6 +2912,21 @@ let _savedPaper = 'actual';
 try { _savedPaper = localStorage.getItem('dibujoFacilHoja') || 'actual'; } catch(_){}
 if (PAPER_SIZES[_savedPaper] && _savedPaper !== 'actual') setPaperSize(_savedPaper, true);
 else updatePaperStage();
+
+/* Márgenes visibles de la hoja (se recuerdan entre sesiones) */
+let showMargins = true;
+try { showMargins = localStorage.getItem('dibujoFacilMargenes') !== '0'; } catch(_){}
+const btnMarginsEl = document.getElementById('btnMargins');
+function syncMarginsButton(){
+  if (btnMarginsEl) btnMarginsEl.textContent = '📐 Márgenes: ' + (showMargins ? 'ON' : 'OFF');
+}
+btnMarginsEl.addEventListener('click', () => {
+  showMargins = !showMargins;
+  try { localStorage.setItem('dibujoFacilMargenes', showMargins ? '1' : '0'); } catch(_){}
+  syncMarginsButton();
+  renderGuideLayer();
+});
+syncMarginsButton();
 
 /* ---------- Inicio ---------- */
 setColor(currentColor);

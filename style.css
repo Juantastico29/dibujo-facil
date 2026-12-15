@@ -565,7 +565,7 @@
   /* ---------- ZOOM DEL LIENZO ---------- */
   .canvas-outer{position:relative;}
   .canvas-wrap{overflow:auto; max-height:78vh; scrollbar-width:thin;}
-  .canvas-stage{position:relative; width:min(100%, calc(78vh * var(--paper-ratio, 1.5))); margin:0 auto;}
+  .canvas-stage{position:relative; width:min(100%, calc(78vh * var(--paper-ratio, 1.5))); margin:0 auto; background:#ffffff; box-shadow:0 0 0 3px #161616, 0 14px 34px rgba(22,22,22,.28);}
   .zoom-ctrl{display:flex; gap:6px; align-items:center;}
   .zoom-ctrl .abtn{padding:9px 13px; min-width:46px;}
   #btnZoomReset{min-width:78px; font-weight:800;}
