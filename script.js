@@ -412,7 +412,7 @@ function restoreAutosavedDrawing(){
     try {
       dctx.save(); dctx.setTransform(1,0,0,1,0,0);
       dctx.clearRect(0,0,drawCanvas.width, drawCanvas.height);
-      dctx.drawImage(img, 0, 0);
+      dctx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
       dctx.restore();
     } catch(_){}
   };
@@ -2331,26 +2331,29 @@ document.querySelectorAll('#brushTypeRow .tool-btn').forEach(btn => {
    botones ➖/％/➕, Ctrl+rueda sobre el lienzo y Ctrl + / − / 0.
    Al ampliar, el lienzo se desplaza con las barras del marco.
    ============================================================ */
-const ZOOM_LEVELS = [50, 75, 100, 125, 150, 200, 250, 300, 400];
-let zoomIdx = 2; // 100%
+const ZOOM_LEVELS = [50, 75, 100, 125, 150, 200, 250, 300, 400, 600, 800];
+let zoomPct = 100; // continuo: la pinza táctil lo mueve entre 50 y 800
 const canvasStageEl = document.getElementById('canvasStage');
 const btnZoomResetEl = document.getElementById('btnZoomReset');
 
 function applyZoom(){
-  const z = ZOOM_LEVELS[zoomIdx];
+  const z = Math.round(zoomPct);
   canvasStageEl.style.width = (z === 100) ? '' : z + '%'; // 100% = hoja completa ajustada a pantalla
   btnZoomResetEl.textContent = z + '%';
-  document.getElementById('btnZoomOut').disabled = zoomIdx === 0;
-  document.getElementById('btnZoomIn').disabled = zoomIdx === ZOOM_LEVELS.length - 1;
+  document.getElementById('btnZoomOut').disabled = z <= 50;
+  document.getElementById('btnZoomIn').disabled = z >= 800;
   if (typeof brushCursorEl !== 'undefined') brushCursorEl.hidden = true;
 }
 function stepZoom(dir){
-  const n = Math.max(0, Math.min(ZOOM_LEVELS.length - 1, zoomIdx + dir));
-  if (n !== zoomIdx){ zoomIdx = n; applyZoom(); }
+  const target = dir > 0
+    ? ZOOM_LEVELS.find(v => v > zoomPct + 0.01)
+    : [...ZOOM_LEVELS].reverse().find(v => v < zoomPct - 0.01);
+  zoomPct = (target === undefined) ? (dir > 0 ? 800 : 50) : target;
+  applyZoom();
 }
 document.getElementById('btnZoomIn').addEventListener('click', () => stepZoom(1));
 document.getElementById('btnZoomOut').addEventListener('click', () => stepZoom(-1));
-btnZoomResetEl.addEventListener('click', () => { zoomIdx = 2; applyZoom(); });
+btnZoomResetEl.addEventListener('click', () => { zoomPct = 100; applyZoom(); });
 canvasWrapEl.addEventListener('wheel', e => {
   if (e.ctrlKey){ e.preventDefault(); stepZoom(e.deltaY < 0 ? 1 : -1); }
 }, { passive: false });
@@ -2480,6 +2483,7 @@ function createProject(name){
   };
   prof.projects.unshift(pr); prof.activeProjectId = pr.id;
   pushHistory(); clearWhite(dctx);
+  setPaperSize('carta-v', true); // proyecto nuevo: hoja en blanco tamaño Carta
   persistProfiles(); updateProjectsButton(); renderProjectList(); scheduleAutosave();
   toast('📁 Proyecto nuevo: «' + pr.name + '». ¡A dibujar!');
 }
@@ -2942,10 +2946,17 @@ function setPaperSize(key, silent){
 }
 document.getElementById('paperSizeSelect').addEventListener('change', e => setPaperSize(e.target.value));
 
-/* Aplicar la última hoja elegida al arrancar */
-let _savedPaper = 'actual';
-try { _savedPaper = localStorage.getItem('dibujoFacilHoja') || 'actual'; } catch(_){}
-if (PAPER_SIZES[_savedPaper] && _savedPaper !== 'actual') setPaperSize(_savedPaper, true);
+/* Al arrancar: hoja en blanco en Carta por defecto (primera vez o viniendo
+   de la medida Actual anterior); luego se recuerda la última elección. */
+let _savedPaper = 'carta-v';
+try {
+  _savedPaper = localStorage.getItem('dibujoFacilHoja') || 'carta-v';
+  if (_savedPaper === 'actual' && !localStorage.getItem('dibujoFacilHojaCartaDefecto')){
+    _savedPaper = 'carta-v';
+    localStorage.setItem('dibujoFacilHojaCartaDefecto', '1');
+  }
+} catch(_){}
+if (PAPER_SIZES[_savedPaper]) setPaperSize(_savedPaper, true);
 else updatePaperStage();
 
 /* Márgenes visibles de la hoja (se recuerdan entre sesiones) */
@@ -3050,7 +3061,7 @@ floatingSheetEl.addEventListener('pointerdown', e => {
     cancelActiveStrokeForPinch();
     const pts = [...floatPinch.pointers.values()];
     floatPinch.dist0 = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
-    floatPinch.w0 = floatingSheetEl.offsetWidth;
+    floatPinch.zoom0 = zoomPct;
   }
 });
 floatingSheetEl.addEventListener('pointermove', e => {
@@ -3060,12 +3071,17 @@ floatingSheetEl.addEventListener('pointermove', e => {
   const pts = [...floatPinch.pointers.values()];
   const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
   const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-  const newW = Math.max(260, Math.min(window.innerWidth * 0.98, floatPinch.w0 * (dist / floatPinch.dist0)));
-  floatingSheetEl.style.transform = 'none';
-  floatingSheetEl.style.width = newW + 'px';
-  const newH = floatingSheetEl.offsetHeight;
-  floatingSheetEl.style.left = Math.max(4, Math.min(window.innerWidth - newW - 4, mid.x - newW / 2)) + 'px';
-  floatingSheetEl.style.top = Math.max(4, Math.min(window.innerHeight - 48, mid.y - newH / 2)) + 'px';
+  // Antes de aplicar: punto bajo los dedos como fracción del escenario
+  const wrapEl = canvasWrapEl;
+  const wr = wrapEl.getBoundingClientRect();
+  const stageBefore = canvasStageEl.getBoundingClientRect();
+  const fracX = stageBefore.width ? ((mid.x - wr.left + wrapEl.scrollLeft) / stageBefore.width) : 0.5;
+  const fracY = stageBefore.height ? ((mid.y - wr.top + wrapEl.scrollTop) / stageBefore.height) : 0.5;
+  zoomPct = Math.max(50, Math.min(800, floatPinch.zoom0 * (dist / floatPinch.dist0)));
+  applyZoom();
+  const stageAfter = canvasStageEl.getBoundingClientRect();
+  wrapEl.scrollLeft = fracX * stageAfter.width - (mid.x - wr.left);
+  wrapEl.scrollTop = fracY * stageAfter.height - (mid.y - wr.top);
   e.preventDefault();
 });
 const endFloatPinch = e => {
