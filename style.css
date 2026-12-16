@@ -684,6 +684,8 @@
   #floatingSheet:fullscreen .float-body{flex:1;}
   #floatingSheet:fullscreen .float-body .canvas-wrap{max-height:none; height:100%;}
 
+  #floatingSheet{touch-action:none;} /* pinza de dos dedos sin que el navegador robe el gesto */
+
   /* ---------- RESPONSIVE ---------- */
   @media (max-width:1180px){
     .layout{grid-template-columns:250px minmax(0,1fr);}

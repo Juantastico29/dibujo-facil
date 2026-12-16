@@ -2987,6 +2987,7 @@ function setFloating(on, silent){
     floatingSheetEl.classList.remove('collapsed');
     floatingSheetEl.style.left = '50%';
     floatingSheetEl.style.top = '54%';
+    floatingSheetEl.style.width = '';
     floatingSheetEl.style.transform = 'translate(-50%,-50%)';
     floatingSheetOn = true;
   } else if (!on && floatingSheetOn){
@@ -3032,6 +3033,48 @@ floatHeadEl.addEventListener('pointermove', e => {
 const endFloatDrag = () => { floatDrag = null; };
 floatHeadEl.addEventListener('pointerup', endFloatDrag);
 floatHeadEl.addEventListener('pointercancel', endFloatDrag);
+/* Pinza de dos dedos sobre la ventana flotante: agrandar/achicar la hoja */
+let floatPinch = null;
+function cancelActiveStrokeForPinch(){
+  if (!isDrawing) return;
+  isDrawing = false;
+  pctx.save(); pctx.setTransform(DPR,0,0,DPR,0,0); pctx.clearRect(0,0,W,H); pctx.restore();
+  lastPos = null; startPos = null; lastWidth = null;
+  syncActivePanel(); scheduleAutosave();
+}
+floatingSheetEl.addEventListener('pointerdown', e => {
+  if (!floatingSheetOn) return;
+  if (!floatPinch) floatPinch = { pointers: new Map() };
+  floatPinch.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (floatPinch.pointers.size === 2){
+    cancelActiveStrokeForPinch();
+    const pts = [...floatPinch.pointers.values()];
+    floatPinch.dist0 = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+    floatPinch.w0 = floatingSheetEl.offsetWidth;
+  }
+});
+floatingSheetEl.addEventListener('pointermove', e => {
+  if (!floatPinch || !floatPinch.pointers.has(e.pointerId)) return;
+  floatPinch.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (floatPinch.pointers.size !== 2 || !floatPinch.dist0) return;
+  const pts = [...floatPinch.pointers.values()];
+  const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+  const newW = Math.max(260, Math.min(window.innerWidth * 0.98, floatPinch.w0 * (dist / floatPinch.dist0)));
+  floatingSheetEl.style.transform = 'none';
+  floatingSheetEl.style.width = newW + 'px';
+  const newH = floatingSheetEl.offsetHeight;
+  floatingSheetEl.style.left = Math.max(4, Math.min(window.innerWidth - newW - 4, mid.x - newW / 2)) + 'px';
+  floatingSheetEl.style.top = Math.max(4, Math.min(window.innerHeight - 48, mid.y - newH / 2)) + 'px';
+  e.preventDefault();
+});
+const endFloatPinch = e => {
+  if (!floatPinch) return;
+  floatPinch.pointers.delete(e.pointerId);
+  if (floatPinch.pointers.size < 2) floatPinch = null;
+};
+floatingSheetEl.addEventListener('pointerup', endFloatPinch);
+floatingSheetEl.addEventListener('pointercancel', endFloatPinch);
 floatHeadEl.addEventListener('dblclick', e => {
   if (e.target.closest('button')) return;
   floatingSheetEl.classList.toggle('collapsed');
