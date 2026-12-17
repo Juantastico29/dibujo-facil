@@ -686,6 +686,12 @@
 
   #floatingSheet{touch-action:none;} /* pinza de dos dedos sin que el navegador robe el gesto */
 
+  .app-footer{
+    text-align:center; font-family:"Arial Black", Impact, sans-serif; text-transform:uppercase;
+    letter-spacing:.14em; font-size:.8rem; color:#ffffff; background:#161616;
+    border-top:4px solid #161616; padding:13px 16px 15px; margin-top:6px;
+  }
+
   /* ---------- RESPONSIVE ---------- */
   @media (max-width:1180px){
     .layout{grid-template-columns:250px minmax(0,1fr);}

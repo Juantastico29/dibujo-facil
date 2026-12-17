@@ -1,5 +1,7 @@
 # 🎨 Dibujo Fácil — Aprende a dibujar paso a paso
 
+Por **JFMP Soluciones Digitales**.
+
 Una página web estilo Paint, pero con **tutoriales guiados integrados** pensados para personas que nunca han dibujado. El proyecto son tres archivos (`index.html` + `style.css` + `script.js`, déjalos juntos en la misma carpeta): no requiere servidor, instalación ni internet.
 
 ## ▶️ Cómo abrirla
